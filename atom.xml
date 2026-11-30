@@ -5,12 +5,105 @@
     <link rel="self" type="application/atom+xml" href="https://carlosvin.github.io/atom.xml"/>
     <link rel="alternate" type="text/html" href="https://carlosvin.github.io"/>
     <generator uri="https://www.getzola.org/">Zola</generator>
-    <updated>2026-08-31T00:00:00+00:00</updated>
+    <updated>2026-11-30T00:00:00+00:00</updated>
     <id>https://carlosvin.github.io/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Three UI Experiences for Promptable Apps</title>
+        <published>2026-11-30T00:00:00+00:00</published>
+        <updated>2026-11-30T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Carlos Martin Sanchez</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://carlosvin.github.io/three-ui-skills-promptable-apps/"/>
+        <id>https://carlosvin.github.io/three-ui-skills-promptable-apps/</id>
+        
+        <content type="html" xml:base="https://carlosvin.github.io/three-ui-skills-promptable-apps/">&lt;p&gt;&lt;a href=&quot;https://carlosvin.github.io/building-ai-promptable-fullstack-apps/&quot;&gt;Building AI-promptable full-stack apps&lt;/a&gt; fixed the contract under the screen: every external service sits behind an interface, schemas cross boundaries with &lt;code&gt;Schema.parse()&lt;/code&gt;, and the UI and the assistant call the same server functions. That contract still leaves a product decision open. What does a person see on first paint, and where does the prompt live?&lt;/p&gt;
+&lt;p&gt;The template answers with &lt;strong&gt;three UI experiences&lt;/strong&gt; on &lt;strong&gt;two UX Agent Skills&lt;/strong&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Side panel&lt;/strong&gt; — &lt;code&gt;PROMPT_CONCEPT=side&lt;/code&gt; (or unset), chrome skill &lt;code&gt;promptable-ux&lt;/code&gt;. First paint is the domain screen; the prompt starts closed.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Prompt-first&lt;/strong&gt; — &lt;code&gt;PROMPT_CONCEPT=prompt-first&lt;/code&gt;, chrome skill &lt;code&gt;promptable-ux&lt;/code&gt;. First paint is the conversation; drill-down lands on real routes.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Agentic shell&lt;/strong&gt; — &lt;code&gt;PROMPT_CONCEPT=agentic&lt;/code&gt;, chrome skill &lt;code&gt;agentic-ux&lt;/code&gt;. First paint is the prompt; there are no domain screens beside it.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Ownership is layered, not mutually exclusive: &lt;strong&gt;&lt;code&gt;agentic-ux&lt;/code&gt; owns the A2UI chat host&lt;/strong&gt; (&lt;code&gt;AgenticMessageItems&lt;/code&gt;, view tools, allowlisted catalog). &lt;strong&gt;&lt;code&gt;promptable-ux&lt;/code&gt; owns route-based chrome&lt;/strong&gt; (drawer vs bottom composer, navigation manifest, User Menu destinations). Side and prompt-first mount that same chat core inside their chrome. Touching chat surfaces on a route-based app means loading both skills.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;🔗 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/carlosvin/tanstack-fullstack-ai-template&quot;&gt;GitHub repository&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;🚀 &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-app-example.netlify.app&quot;&gt;Side&lt;/a&gt; · &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-prompt-first.netlify.app&quot;&gt;Prompt-first&lt;/a&gt; · &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-agentic.netlify.app&quot;&gt;Agentic&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;One codebase builds all three. Each Netlify &lt;strong&gt;site&lt;/strong&gt; sets one &lt;code&gt;PROMPT_CONCEPT&lt;/code&gt;. A new app that has not chosen yet should be asked which of the three to build; scaffolding waits.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://carlosvin.github.io/three-ui-skills-promptable-apps/./shells.svg&quot; alt=&quot;Three wireframes: a task list with chat closed behind an Open AI control, a prompt-first page with a pinned composer and a route link, and an agentic shell whose cards come from a tool result.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;The server functions underneath do not change when the shell does.&lt;/em&gt;&lt;/p&gt;
+&lt;h2 id=&quot;what-every-shell-inherits&quot;&gt;What every shell inherits&lt;/h2&gt;
+&lt;p&gt;The UX skills are companions of &lt;code&gt;tanstack-promptable-fullstack-app-template&lt;/code&gt;. They place the prompt and compose the chat surface. Schemas, loaders, authorization, and the agent loop stay on the architecture skill.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://carlosvin.github.io/three-ui-skills-promptable-apps/./shared-contract.svg&quot; alt=&quot;Architecture diagram: side panel, prompt-first, and agentic shell all enter one chat endpoint. Auth and TraceabilityContext sit on the shared stack. Route-based shells may navigate. The agentic shell re-renders from the tool result.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Chrome is a site setting. The prompt stack, the auth ticket, and the server functions are shared.&lt;/em&gt;&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;AI gate.&lt;/strong&gt; Mount the prompt only when &lt;code&gt;getAIAvailability()&lt;/code&gt; is true. No greyed-out composer. Route-based apps stay usable without it; agentic shows an empty configuration state.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One prompt stack.&lt;/strong&gt; &lt;code&gt;/api/chat&lt;/code&gt;, system prompt (including a navigation manifest where routes exist), &lt;code&gt;browserContext&lt;/code&gt;, and &lt;code&gt;agentLoopStrategy: maxIterations(N)&lt;/code&gt;. Thread state lives on the root layout.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One chat core.&lt;/strong&gt; View tools (&lt;code&gt;showTasksView&lt;/code&gt;, &lt;code&gt;showTaskView&lt;/code&gt;) register for every mode. Replies are Markdown (GFM) plus allowlisted &lt;a rel=&quot;external&quot; href=&quot;https://a2ui.org/&quot;&gt;A2UI&lt;/a&gt; when a view tool returns data. Side and prompt-first add &lt;code&gt;navigate&lt;/code&gt; and &lt;code&gt;invalidateRouter&lt;/code&gt;; agentic does not.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Server auth.&lt;/strong&gt; Hiding a button is presentation. Mutations use the access ticket and &lt;code&gt;TraceabilityContext&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;User Menu.&lt;/strong&gt; Avatar or initials opens account-only Settings. Side and prompt-first use &lt;code&gt;/settings&lt;/code&gt;. Agentic opens an in-shell modal — not a domain route.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Route-based experiences build the navigation manifest from the router. A new screen is missing from the assistant until it is listed. Filters stay in validated search params; overview and detail share loaders. Agentic drops the manifest and path/search from &lt;code&gt;browserContext&lt;/code&gt;; after a write it re-renders from the tool result.&lt;/p&gt;
+&lt;h2 id=&quot;side-panel&quot;&gt;Side panel&lt;/h2&gt;
+&lt;p&gt;Use when browsing, filtering, and detail pages are the job. Operational consoles and admin tools belong here. Extending this template as-is uses &lt;code&gt;PROMPT_CONCEPT=side&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The current route is the product. The prompt starts closed; a persistent control opens it (&lt;code&gt;aria-label=&quot;Open AI chat&quot;&lt;/code&gt; in the reference app). Wide viewports use a side drawer; the narrowest may cover the screen. Opening it must keep URL search state. An always-visible prompt column is the prompt-first concept — ship one surface.&lt;/p&gt;
+&lt;p&gt;In the reference app, &lt;code&gt;AppLayout&lt;/code&gt; mounts &lt;code&gt;ChatDrawer&lt;/code&gt; closed; &lt;code&gt;Header&lt;/code&gt; opens it and hosts the User Menu. The panel is not an &lt;code&gt;AppShell.Aside&lt;/code&gt;. Inside the drawer runs the shared chat core: Markdown, tool-status labels, and A2UI when a view tool fires. Every area the prompt can open also has a visible control.&lt;/p&gt;
+&lt;h2 id=&quot;prompt-first&quot;&gt;Prompt-first&lt;/h2&gt;
+&lt;p&gt;Use when the job starts as a question and the screen is the evidence. The composer is on screen at first paint, pinned to the bottom of the viewport.&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;App bar&lt;/strong&gt; — identity, location, User Menu.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Conversation stage&lt;/strong&gt; — hero or thread (Markdown, route links, same A2UI surfaces).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Bottom-pinned composer&lt;/strong&gt; — typically &lt;code&gt;AppShell.Footer&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Drill-down routes&lt;/strong&gt; — &lt;code&gt;/tasks&lt;/code&gt;, &lt;code&gt;/tasks/$taskId&lt;/code&gt;, same loaders as the rest of the app.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Do not stack the full dashboard under the composer. When AI is off, the ordinary overview stands alone. &lt;code&gt;PromptChatProvider&lt;/code&gt; keeps the thread and opened A2UI details across navigation; do not also mount &lt;code&gt;ChatDrawer&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The enterprise property: a filtered list still has a URL. Thread links, bookmarks, and audits land on the same route.&lt;/p&gt;
+&lt;h2 id=&quot;agentic-shell&quot;&gt;Agentic shell&lt;/h2&gt;
+&lt;p&gt;Use when the conversation is the product and a parallel information architecture would only duplicate the tools. Shareable filtered URLs and in-app navigation go away — pick this when that cost is acceptable.&lt;/p&gt;
+&lt;p&gt;The shell is identity plus User Menu, a centered column, and a bottom-pinned composer. Starters ask for views, not dashboards. A list answer is one short sentence plus the view. &quot;My tasks&quot; means every task; a demo visitor identity is not an assignee filter. Route-shaped markdown links become follow-up prompts — this shell has no pages.&lt;/p&gt;
+&lt;p&gt;The model returns data, not markup. There is no iframe guest document and no &lt;code&gt;dangerouslySetInnerHTML&lt;/code&gt; from tool output.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://carlosvin.github.io/three-ui-skills-promptable-apps/./agentic-render.svg&quot; alt=&quot;A data-only tool result becomes an allowlisted A2UI surface in the host. Unknown component types draw nothing. The host never injects raw HTML.&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;Closed catalog only. Side and prompt-first mount the same host inside their chrome; they are not a second renderer.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;presentation&lt;/code&gt; selects &lt;code&gt;cards&lt;/code&gt; (default), &lt;code&gt;table&lt;/code&gt;, &lt;code&gt;kanban&lt;/code&gt;, &lt;code&gt;timeline&lt;/code&gt;, or &lt;code&gt;chart&lt;/code&gt;. The host maps allowlisted A2UI nodes onto Mantine 9 (&lt;code&gt;useA2uiProcessor&lt;/code&gt; + &lt;code&gt;Surface&lt;/code&gt;); unknown types draw nothing. This template keeps &lt;code&gt;@a2ui-bridge/core&lt;/code&gt; and &lt;code&gt;@a2ui-bridge/react&lt;/code&gt; and maps the catalog in-host rather than pulling &lt;code&gt;@a2ui-bridge/react-mantine&lt;/code&gt; (Mantine 8 peers).&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Host actions:&lt;/strong&gt; &lt;code&gt;open-task&lt;/code&gt; opens detail without another model turn; &lt;code&gt;back-to-list&lt;/code&gt; is a prompt; &lt;code&gt;toggle-select&lt;/code&gt; / &lt;code&gt;mark-selected&lt;/code&gt; become a bulk-status prompt; unknown names are ignored. Validate payloads with &lt;code&gt;acceptA2uiMessages&lt;/code&gt;, seal component ids, and keep writes on the auth ticket.&lt;/p&gt;
+&lt;h2 id=&quot;how-an-agent-is-supposed-to-choose&quot;&gt;How an agent is supposed to choose&lt;/h2&gt;
+&lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;npx&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; skills&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; carlosvin/tanstack-fullstack-ai-template&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-skill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; tanstack-promptable-fullstack-app-template&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; Route-based (side / prompt-first): chrome + A2UI host&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;npx&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; skills&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; carlosvin/tanstack-fullstack-ai-template&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-skill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; promptable-ux&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;npx&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; skills&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; carlosvin/tanstack-fullstack-ai-template&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-skill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; agentic-ux&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; Tool-only shell: agentic-ux is enough for chrome; add promptable-ux only when comparing concepts&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;The work&lt;/th&gt;&lt;th&gt;Load&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;Drawer, prompt bar, navigation manifest, User Menu destinations&lt;/td&gt;&lt;td&gt;&lt;code&gt;promptable-ux&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;A2UI catalog / host, view presentations, agentic shell&lt;/td&gt;&lt;td&gt;&lt;code&gt;agentic-ux&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Schemas, routes, tools, server boundaries&lt;/td&gt;&lt;td&gt;architecture skill (previous post)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Packages / file paths&lt;/td&gt;&lt;td&gt;&lt;code&gt;reference-tech-stack&lt;/code&gt;, &lt;code&gt;AGENTS.md&lt;/code&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;Pressure checks (&lt;code&gt;pnpm skills:waza&lt;/code&gt;): do not silently switch &lt;code&gt;PROMPT_CONCEPT&lt;/code&gt;; ask when the experience is unclear; keep Markdown and A2UI (no plain-text flattening); do not grow domain routes beside an agentic shell.&lt;/p&gt;
+&lt;h2 id=&quot;a-portfolio-rule&quot;&gt;A portfolio rule&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;Name the primary actor and the first thing they must see: a queue, a question, or a conversation.&lt;/li&gt;
+&lt;li&gt;Set &lt;code&gt;PROMPT_CONCEPT&lt;/code&gt; and record it with the architecture decision.&lt;/li&gt;
+&lt;li&gt;Install the architecture skill plus the UX skill(s) for that choice (see above).&lt;/li&gt;
+&lt;li&gt;Keep schema, repository, and authorization on the architecture skill. UX skills change composition only.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;Three Netlify sites from this repository are the reference: same build, three declared experiences. New domain work still follows schema → repository → server function → tool → route, plus a view tool and A2UI builder when the chat must show it. The declared shell decides whether that surface is a navigable page, a prompt drill-down, or a tool-rendered view.&lt;/p&gt;
+&lt;h2 id=&quot;conclusion&quot;&gt;Conclusion&lt;/h2&gt;
+&lt;p&gt;Pick the shell for the first paint. Keep one &lt;code&gt;PROMPT_CONCEPT&lt;/code&gt; per site. Reuse the same server functions and the same A2UI host underneath.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;📁 &lt;a href=&quot;https://carlosvin.github.io/building-ai-promptable-fullstack-apps/&quot;&gt;Architecture, the previous post&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;🔗 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/carlosvin/tanstack-fullstack-ai-template&quot;&gt;GitHub Repository&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;🚀 &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-app-example.netlify.app&quot;&gt;Side&lt;/a&gt; · &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-prompt-first.netlify.app&quot;&gt;Prompt-first&lt;/a&gt; · &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-agentic.netlify.app&quot;&gt;Agentic&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr /&gt;
+&lt;p&gt;&lt;em&gt;Built with TanStack Start, Mantine, TanStack AI, and Agent Skills from the promptable fullstack template.&lt;/em&gt;&lt;/p&gt;
+</content>
+        
+    </entry>
     <entry xml:lang="en">
         <title>Building AI-Promptable Full-Stack Apps with TanStack Start</title>
         <published>2026-03-08T00:00:00+00:00</published>
-        <updated>2026-08-31T00:00:00+00:00</updated>
+        <updated>2026-11-30T00:00:00+00:00</updated>
         
         <author>
           <name>Carlos Martin Sanchez</name>
@@ -263,13 +356,16 @@ The guidelines and architecture in this post are based on real-world experience 
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt;#&lt;/span&gt;&lt;span class=&quot;z-l-6 z-l-i z-d-3 z-d-i&quot;&gt; Install companion skills&lt;/span&gt;&lt;/span&gt;
 &lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;npx&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; skills&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; carlosvin/tanstack-fullstack-ai-template&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-skill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; observability-and-env&lt;/span&gt;&lt;/span&gt;
-&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;npx&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; skills&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; carlosvin/tanstack-fullstack-ai-template&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-skill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; reference-tech-stack&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;the-three-published-skills&quot;&gt;The Three Published Skills&lt;/h3&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;npx&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; skills&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; add&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; carlosvin/tanstack-fullstack-ai-template&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt; -&lt;/span&gt;&lt;span class=&quot;z-l-8 z-d-8&quot;&gt;-skill&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; reference-tech-stack&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;h3 id=&quot;the-published-skills&quot;&gt;The Published Skills&lt;/h3&gt;
 &lt;ol&gt;
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;tanstack-promptable-fullstack-app-template&lt;/code&gt;&lt;/strong&gt; (Core Architecture): Vendor-agnostic contract enforcing three-layer schemas, isomorphic loader safety, server boundaries, AI tool parity, URL-as-state, and middleware request context.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;observability-and-env&lt;/code&gt;&lt;/strong&gt;: Invariants for single-parse startup env, &lt;code&gt;webServerEnv&lt;/code&gt; vs &lt;code&gt;shellSession&lt;/code&gt;, Pino logging factories, and Sentry bootstrap.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;reference-tech-stack&lt;/code&gt;&lt;/strong&gt;: Concrete package defaults for this reference implementation (Zod, Mantine, MongoDB, jose, Biome, Vitest, Playwright, Netlify).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;repository-architecture&lt;/code&gt;&lt;/strong&gt;: Collection ownership, indexes, stale-data cleanup, and resource lifetime.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;promptable-ux&lt;/code&gt;&lt;/strong&gt;: Side panel and prompt-first chrome for apps that still have domain screens.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;agentic-ux&lt;/code&gt;&lt;/strong&gt;: A2UI chat host (shared by all three experiences) and the fully agentic shell.&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;Whenever an AI agent generates new entities, server functions, or routes in projects using this skill, it adheres to these invariants automatically.&lt;/p&gt;
+&lt;p&gt;Whenever an AI agent generates new entities, server functions, or routes in projects using this skill, it adheres to these invariants automatically. UX skill installs and prompt placement are covered in &lt;a href=&quot;https://carlosvin.github.io/three-ui-skills-promptable-apps/&quot;&gt;Three UI experiences for promptable apps&lt;/a&gt;.&lt;/p&gt;
 &lt;h2 id=&quot;getting-started&quot;&gt;Getting Started&lt;/h2&gt;
 &lt;p&gt;You can spin up the full template locally in seconds:&lt;/p&gt;
 &lt;pre class=&quot;giallo z-l-code z-d-code&quot; &gt;&lt;code data-lang=&quot;shellscript&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span class=&quot;z-l-1 z-d-1&quot;&gt;git&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; clone&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; https://github.com/carlosvin/tanstack-fullstack-ai-template.git&lt;/span&gt;&lt;span class=&quot;z-l-2 z-d-2&quot;&gt; my-app&lt;/span&gt;&lt;/span&gt;
@@ -311,10 +407,10 @@ The guidelines and architecture in this post are based on real-world experience 
 &lt;li&gt;AI tools sharing the exact same code paths and authorization as the UI&lt;/li&gt;
 &lt;li&gt;Codified Agent Skills for reliable AI-assisted engineering&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;You get a solid, maintainable foundation that saves weeks of repetitive scaffolding on every new project.&lt;/p&gt;
+&lt;p&gt;You get a solid, maintainable foundation that saves weeks of repetitive scaffolding on every new project. Where the prompt sits — side panel, prompt-first, or agentic — is covered in &lt;a href=&quot;https://carlosvin.github.io/three-ui-skills-promptable-apps/&quot;&gt;Three UI experiences for promptable apps&lt;/a&gt;.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;📁 &lt;a rel=&quot;external&quot; href=&quot;https://github.com/carlosvin/tanstack-fullstack-ai-template&quot;&gt;GitHub Repository&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;🚀 &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-app-example.netlify.app&quot;&gt;Live Demo&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;🚀 &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-app-example.netlify.app&quot;&gt;Side&lt;/a&gt; · &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-prompt-first.netlify.app&quot;&gt;Prompt-first&lt;/a&gt; · &lt;a rel=&quot;external&quot; href=&quot;https://fullstack-promptable-agentic.netlify.app&quot;&gt;Agentic&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 &lt;hr /&gt;
 &lt;p&gt;&lt;em&gt;Built with TanStack Start, Mantine, TanStack AI, MongoDB, Zod, Sentry, Vitest, Playwright, and Biome.&lt;/em&gt;&lt;/p&gt;
