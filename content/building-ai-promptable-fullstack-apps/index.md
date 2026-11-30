@@ -336,11 +336,9 @@ npx skills add carlosvin/tanstack-fullstack-ai-template --skill reference-tech-s
 3. **`reference-tech-stack`**: Concrete package defaults for this reference implementation (Zod, Mantine, MongoDB, jose, Biome, Vitest, Playwright, Netlify).
 4. **`repository-architecture`**: Collection ownership, indexes, stale-data cleanup, and resource lifetime.
 5. **`promptable-ux`**: Side panel and prompt-first chrome for apps that still have domain screens.
-6. **`agentic-ux`**: Fully agentic shell and the shared A2UI chat core those route-based shells reuse.
+6. **`agentic-ux`**: A2UI chat host (shared by all three experiences) and the fully agentic shell.
 
-Whenever an AI agent generates new entities, server functions, or routes in projects using this skill, it adheres to these invariants automatically.
-
-Prompt placement is a later decision, covered in [Three UI experiences for promptable apps](@/three-ui-skills-promptable-apps/index.md): three experiences (`side`, `prompt-first`, `agentic`) on two UX skills (`promptable-ux`, `agentic-ux`).
+Whenever an AI agent generates new entities, server functions, or routes in projects using this skill, it adheres to these invariants automatically. UX skill installs and prompt placement are covered in [Three UI experiences for promptable apps](@/three-ui-skills-promptable-apps/index.md).
 
 ## Getting Started
 
@@ -398,12 +396,10 @@ By combining:
 - AI tools sharing the exact same code paths and authorization as the UI
 - Codified Agent Skills for reliable AI-assisted engineering
 
-You get a solid, maintainable foundation that saves weeks of repetitive scaffolding on every new project.
-
-Where the prompt sits is a separate decision. [Three UI experiences for promptable apps](@/three-ui-skills-promptable-apps/index.md) covers the three experiences that sit on this contract: a hidden side panel, a prompt-first page, and a fully agentic shell.
+You get a solid, maintainable foundation that saves weeks of repetitive scaffolding on every new project. Where the prompt sits — side panel, prompt-first, or agentic — is covered in [Three UI experiences for promptable apps](@/three-ui-skills-promptable-apps/index.md).
 
 - 📁 [GitHub Repository](https://github.com/carlosvin/tanstack-fullstack-ai-template)
-- 🚀 [Side demo](https://fullstack-promptable-app-example.netlify.app) · [Prompt-first](https://fullstack-promptable-prompt-first.netlify.app) · [Agentic](https://fullstack-promptable-agentic.netlify.app)
+- 🚀 [Side](https://fullstack-promptable-app-example.netlify.app) · [Prompt-first](https://fullstack-promptable-prompt-first.netlify.app) · [Agentic](https://fullstack-promptable-agentic.netlify.app)
 
 ---
 
