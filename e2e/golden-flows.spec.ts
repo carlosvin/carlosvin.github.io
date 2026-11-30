@@ -8,10 +8,21 @@ function postHeading(page: Page) {
   return page.locator("main > article h1");
 }
 
+/** Built pages use absolute production permalinks; stay on the local server. */
+function localPathFromHref(href: string) {
+  return new URL(href, "http://127.0.0.1").pathname;
+}
+
 async function firstPostTitle(links: Locator) {
   const title = (await links.first().innerText()).trim();
   expect(title.length).toBeGreaterThan(0);
   return title;
+}
+
+async function openLocalLink(page: Page, link: Locator) {
+  const href = await link.getAttribute("href");
+  expect(href).toBeTruthy();
+  await page.goto(localPathFromHref(href!));
 }
 
 test.describe("golden flows", () => {
@@ -54,7 +65,7 @@ test.describe("golden flows", () => {
     await expect(cardMeta).not.toContainText(/words/);
 
     const title = await firstPostTitle(postLinks);
-    await postLinks.first().click();
+    await openLocalLink(page, postLinks.first());
 
     await expect(page).toHaveURL(/\/.+/);
     await expect(page.locator("main > article")).toBeVisible();
@@ -123,7 +134,7 @@ test.describe("golden flows", () => {
     );
     await expect(taggedPosts.first()).toBeVisible();
     const title = await firstPostTitle(taggedPosts);
-    await taggedPosts.first().click();
+    await openLocalLink(page, taggedPosts.first());
 
     await expect(page.locator("main > article")).toBeVisible();
     await expect(postHeading(page)).toHaveText(title);
@@ -344,10 +355,21 @@ test.describe("golden flows", () => {
 
     // Tall preview-image cards extend below the viewport; scroll before clicking.
     await firstCard.scrollIntoViewIfNeeded();
-    // Click the excerpt through the card overlay; avoid the tag footer above it.
+    // The excerpt sits under the card overlay; a hit-test must resolve the post link.
+    // Built HTML uses absolute production permalinks — open the path on the local server.
+    const href = await heading.getAttribute("href");
+    expect(href).toBeTruthy();
     const excerpt = firstCard.locator("> p");
     const box = (await excerpt.boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const hitHref = await page.evaluate(
+      ({ x, y }) => {
+        const el = document.elementFromPoint(x, y);
+        return el?.closest("a")?.getAttribute("href") ?? null;
+      },
+      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+    );
+    expect(hitHref).toBe(href);
+    await page.goto(localPathFromHref(href!));
     await expect(postHeading(page)).toHaveText(title);
   });
 
@@ -579,7 +601,11 @@ test.describe("golden flows", () => {
 
     const body = (await page.locator("body").innerText()).trim();
     expect(body).toContain("## Post Catalog");
-    expect(body).toContain("### 1. Building AI-Promptable Full-Stack Apps with TanStack Start");
+    // Newest first: the UX experiences continuation precedes the architecture post.
+    expect(body).toContain("### 1. Three UI Experiences for Promptable Apps");
+    expect(body).toContain(
+      "Building AI-Promptable Full-Stack Apps with TanStack Start",
+    );
     expect(body).toContain("**Tags**:");
     expect(body).toContain("## Machine-Readable Sitemap & Feeds");
   });
