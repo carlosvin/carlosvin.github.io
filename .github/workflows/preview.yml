@@ -30,13 +30,27 @@ jobs:
           sudo install -m 0755 zola /usr/local/bin/zola
           zola --version
 
+      - name: Setup Node
+        if: github.event.action != 'closed'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install npm deps
+        if: github.event.action != 'closed'
+        run: npm ci
+
+      - name: Install Chromium for mermaid-cli
+        if: github.event.action != 'closed'
+        run: npx playwright install --with-deps chromium
+
       - name: Build preview site
         if: github.event.action != 'closed'
         run: |
           set -euo pipefail
           PREVIEW_URL="https://carlosvin.github.io/pr-preview/pr-${{ github.event.number }}"
-          zola build --base-url "${PREVIEW_URL}"
-          ./scripts/flatten-llms-output.sh
+          ./scripts/build-site.sh --base-url "${PREVIEW_URL}"
 
       - name: Deploy or remove preview
         uses: rossjrw/pr-preview-action@v1
