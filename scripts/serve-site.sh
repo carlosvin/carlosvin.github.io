@@ -83,3 +83,7 @@ while kill -0 "$server_pid" 2>/dev/null; do
   fi
   sleep 0.5
 done
+
+# The watch loop ends when the HTTP server exits. Return that status so a
+# bind failure (port already in use) is not reported as a successful serve.
+wait "$server_pid"
