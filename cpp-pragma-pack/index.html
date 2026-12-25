@@ -160,7 +160,7 @@
         
       ],
       "inLanguage": "en",
-      "wordCount": 463
+      "wordCount": 478
     }
     
     ,{
@@ -285,8 +285,8 @@
     <h1>C++ Struct memory alignment</h1>
     
     <span class="post-meta"><time datetime="2012-11-26">Nov 26, 2012</time>
-    · <time datetime="PT2M">2 min read</time>
-    · <span>463 words</span>
+    · <time datetime="PT3M">3 min read</time>
+    · <span>478 words</span>
 </span>
 
   </header>
@@ -404,10 +404,19 @@
 <span class="giallo-l"><span class="z-l-3 z-l-b z-d-6 z-d-b">    unsigned</span><span class="z-l-3 z-l-b z-d-6 z-d-b"> int</span><span class="z-l-1 z-d-1"> timeout</span><span>;</span></span>
 <span class="giallo-l"><span>}</span><span>;</span></span></code></pre>
 <p>If we get the instance size using <code>sizeof</code> we should get 5 bytes size and memory would be like:</p>
-<p><img src="https://carlosvin.github.io/cpp-pragma-pack/./5b.png" alt="5 bytes struct which uses 5 bytes in memory" /></p>
+<table><thead><tr><th>Field</th><th>Bytes</th></tr></thead><tbody>
+<tr><td>Flag</td><td>1</td></tr>
+<tr><td>Timeout</td><td>2–5</td></tr>
+</tbody></table>
+<p><em>5 bytes struct which uses 5 bytes in memory</em></p>
 <p><strong>But</strong> is not that simple, memory alignment depends on compiler and system. We will learn how to control compiler alignment policy, so we can avoid getting unexpected allocation memory sizes.</p>
 <p>For example, in my local host, if I get the <code>sizeof</code> the previous structure without <code>pragma</code> declarations, <strong>I get a 8 bytes size</strong>. We are getting 8 Bytes instead of expected 5 Bytes because the compiler allocates more memory at the end of structure so it fits in 2n bytes blocks. Memory actually looks like:</p>
-<p><img src="https://carlosvin.github.io/cpp-pragma-pack/./8b.png" alt="5 bytes structure that actually spends 8 bytes in memory" /></p>
+<table><thead><tr><th>Field</th><th>Bytes</th></tr></thead><tbody>
+<tr><td>Flag</td><td>1</td></tr>
+<tr><td>Unused</td><td>2–4</td></tr>
+<tr><td>Timeout</td><td>5–8</td></tr>
+</tbody></table>
+<p><em>5 bytes structure that actually spends 8 bytes in memory</em></p>
 <p>Example output:</p>
 <pre class="giallo z-l-code z-d-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-1">SampleStruct</span></span>
 <span class="giallo-l"><span class="z-l-1 z-d-1">flag:</span><span class="z-l-9 z-d-9"> 1</span><span class="z-l-2 z-d-2"> Bytes</span></span>
