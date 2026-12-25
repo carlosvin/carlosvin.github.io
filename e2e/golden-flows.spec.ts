@@ -795,6 +795,13 @@ test.describe("golden flows", () => {
     await expect(light).toBeVisible();
     await expect(light).toHaveAttribute("src", /\/mermaid\/[^/]+\.svg$/);
     await expect(light).toHaveAttribute("alt", /.+/);
+    await expect
+      .poll(async () =>
+        light.evaluate(
+          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
     await expect(article).not.toContainText("accTitle:");
     await expect(article).not.toContainText("flowchart TB");
   });
