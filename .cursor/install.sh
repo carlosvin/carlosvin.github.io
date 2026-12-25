@@ -43,5 +43,24 @@ if ! command -v zola >/dev/null 2>&1 || [ "$(zola --version)" != "zola ${ZOLA_VE
 fi
 
 zola --version
-zola build
-./scripts/flatten-llms-output.sh
+
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+  echo "ERROR: Node.js 22 and npm are required to render Mermaid diagrams" >&2
+  exit 1
+fi
+
+npm ci
+# mermaid-cli renders through Chromium; reuse a system Chrome when present.
+if [ -z "${PUPPETEER_EXECUTABLE_PATH:-}" ]; then
+  for candidate in /usr/bin/google-chrome /usr/local/bin/google-chrome /usr/bin/chromium /usr/bin/chromium-browser; do
+    if [ -x "${candidate}" ]; then
+      export PUPPETEER_EXECUTABLE_PATH="${candidate}"
+      break
+    fi
+  done
+fi
+if [ -z "${PUPPETEER_EXECUTABLE_PATH:-}" ]; then
+  npx puppeteer browsers install chrome
+fi
+
+./scripts/build-site.sh

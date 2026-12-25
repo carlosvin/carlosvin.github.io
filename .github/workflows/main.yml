@@ -48,10 +48,17 @@ jobs:
             | tar -xz
           sudo install -m 0755 zola /usr/local/bin/zola
           zola --version
+      - name: 'setup node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: 'install npm deps'
+        run: npm ci
+      - name: 'install chromium for mermaid-cli'
+        run: npx playwright install --with-deps chromium
       - name: 'build site'
-        run: |
-          zola build
-          ./scripts/flatten-llms-output.sh
+        run: ./scripts/build-site.sh
   build_and_deploy:
     needs: e2e
     runs-on: ubuntu-latest
@@ -68,10 +75,17 @@ jobs:
             | tar -xz
           sudo install -m 0755 zola /usr/local/bin/zola
           zola --version
+      - name: 'setup node'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: 'install npm deps'
+        run: npm ci
+      - name: 'install chromium for mermaid-cli'
+        run: npx playwright install --with-deps chromium
       - name: 'build site'
-        run: |
-          zola build
-          ./scripts/flatten-llms-output.sh
+        run: ./scripts/build-site.sh
       - name: 'deploy'
         uses: JamesIves/github-pages-deploy-action@v4
         with:
