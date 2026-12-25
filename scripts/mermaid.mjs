@@ -6,9 +6,10 @@
  *   node scripts/mermaid.mjs replace [--base-url URL]
  *
  * Markdown fences stay the source of truth. Each unique fence is rendered
- * twice with mermaid-cli (light + dark, transparent background) into hashed
- * SVGs under static/mermaid/. After `zola build`, HTML pages and RSS/Atom
- * bodies swap the highlighted code blocks for <figure class="mermaid-diagram">.
+ * twice with mermaid-cli (Pico lime light + dark, transparent background)
+ * into hashed SVGs under static/mermaid/. After `zola build`, HTML pages
+ * and RSS/Atom bodies swap the highlighted code blocks for
+ * <figure class="mermaid-diagram">.
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -30,8 +31,102 @@ const CONTENT_DIR = join(ROOT, "content");
 const STATIC_MERMAID_DIR = join(ROOT, "static", "mermaid");
 const PUBLIC_DIR = join(ROOT, "public");
 const MANIFEST_PATH = join(STATIC_MERMAID_DIR, "manifest.json");
-const LIGHT_THEME = "neutral";
-const DARK_THEME = "dark";
+// Pico CSS v2 classless lime tokens from pico.classless.lime.min.css.
+// `base` is the Mermaid theme meant for custom palettes; both renders share
+// the same type, radius, and lime accent so diagrams feel native to the posts.
+const MERMAID_THEME = "base";
+const FONT_FAMILY =
+  'system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, Helvetica, Arial, sans-serif';
+
+const SHARED_THEME_VARIABLES = {
+  fontFamily: FONT_FAMILY,
+  fontSize: "16px",
+  radius: 4,
+};
+
+const LIGHT_THEME_VARIABLES = {
+  ...SHARED_THEME_VARIABLES,
+  darkMode: false,
+  background: "#ffffff",
+  primaryColor: "#f4f8e3",
+  primaryTextColor: "#2d3138",
+  primaryBorderColor: "#577400",
+  secondaryColor: "#f3f4f7",
+  secondaryTextColor: "#373c44",
+  secondaryBorderColor: "#5d6b89",
+  tertiaryColor: "#fbfbfc",
+  tertiaryTextColor: "#373c44",
+  tertiaryBorderColor: "#e7eaef",
+  lineColor: "#577400",
+  arrowheadColor: "#577400",
+  defaultLinkColor: "#577400",
+  textColor: "#373c44",
+  mainBkg: "#f4f8e3",
+  nodeBorder: "#577400",
+  clusterBkg: "#fbfbfc",
+  clusterBorder: "#c5d48a",
+  titleColor: "#2d3138",
+  edgeLabelBackground: "#ffffff",
+  nodeTextColor: "#2d3138",
+  actorBkg: "#f4f8e3",
+  actorBorder: "#577400",
+  actorTextColor: "#2d3138",
+  actorLineColor: "#577400",
+  signalColor: "#373c44",
+  signalTextColor: "#373c44",
+  labelBoxBkgColor: "#f4f8e3",
+  labelBoxBorderColor: "#577400",
+  labelTextColor: "#2d3138",
+  loopTextColor: "#373c44",
+  noteBkgColor: "#eef6cc",
+  noteTextColor: "#2d3138",
+  noteBorderColor: "#577400",
+  activationBkgColor: "#e8f3b8",
+  activationBorderColor: "#577400",
+  sequenceNumberColor: "#ffffff",
+};
+
+const DARK_THEME_VARIABLES = {
+  ...SHARED_THEME_VARIABLES,
+  darkMode: true,
+  background: "#13171f",
+  primaryColor: "#1c2410",
+  primaryTextColor: "#f0f1f3",
+  primaryBorderColor: "#a5d601",
+  secondaryColor: "#1a1e28",
+  secondaryTextColor: "#c2c7d0",
+  secondaryBorderColor: "#82ab00",
+  tertiaryColor: "#181c25",
+  tertiaryTextColor: "#c2c7d0",
+  tertiaryBorderColor: "#202632",
+  lineColor: "#82ab00",
+  arrowheadColor: "#82ab00",
+  defaultLinkColor: "#82ab00",
+  textColor: "#c2c7d0",
+  mainBkg: "#1c2410",
+  nodeBorder: "#a5d601",
+  clusterBkg: "#1a1e28",
+  clusterBorder: "#3d4f1c",
+  titleColor: "#f0f1f3",
+  edgeLabelBackground: "#13171f",
+  nodeTextColor: "#f0f1f3",
+  actorBkg: "#1c2410",
+  actorBorder: "#a5d601",
+  actorTextColor: "#f0f1f3",
+  actorLineColor: "#82ab00",
+  signalColor: "#c2c7d0",
+  signalTextColor: "#c2c7d0",
+  labelBoxBkgColor: "#1c2410",
+  labelBoxBorderColor: "#a5d601",
+  labelTextColor: "#f0f1f3",
+  loopTextColor: "#c2c7d0",
+  noteBkgColor: "#243016",
+  noteTextColor: "#f0f1f3",
+  noteBorderColor: "#82ab00",
+  activationBkgColor: "#243016",
+  activationBorderColor: "#a5d601",
+  sequenceNumberColor: "#13171f",
+};
 
 async function renderAll() {
   const diagrams = collectDiagrams();
@@ -53,8 +148,8 @@ async function renderAll() {
     for (const diagram of diagrams.values()) {
       const input = join(workDir, `${diagram.hash}.mmd`);
       writeFileSync(input, `${diagram.source}\n`, "utf8");
-      renderOne(mmdc, puppeteerConfig, input, diagram, "light", LIGHT_THEME);
-      renderOne(mmdc, puppeteerConfig, input, diagram, "dark", DARK_THEME);
+      renderOne(mmdc, puppeteerConfig, input, diagram, "light");
+      renderOne(mmdc, puppeteerConfig, input, diagram, "dark");
     }
   } finally {
     rmSync(workDir, { recursive: true, force: true });
@@ -74,30 +169,49 @@ async function renderAll() {
   console.log(`mermaid: rendered ${diagrams.size} diagram(s) to static/mermaid/`);
 }
 
-function renderOne(mmdc, puppeteerConfig, input, diagram, variant, theme) {
+function mermaidConfig(variant) {
+  return {
+    theme: MERMAID_THEME,
+    look: "classic",
+    fontFamily: FONT_FAMILY,
+    flowchart: { curve: "basis", htmlLabels: true, padding: 12 },
+    themeVariables:
+      variant === "dark" ? DARK_THEME_VARIABLES : LIGHT_THEME_VARIABLES,
+  };
+}
+
+function renderOne(mmdc, puppeteerConfig, input, diagram, variant) {
   const output = join(STATIC_MERMAID_DIR, `${diagram.hash}-${variant}.svg`);
-  const result = spawnSync(
-    mmdc,
-    [
-      "-i",
-      input,
-      "-o",
-      output,
-      "-t",
-      theme,
-      "-b",
-      "transparent",
-      "-p",
-      puppeteerConfig,
-    ],
-    { cwd: ROOT, encoding: "utf8" },
-  );
-  if (result.status !== 0 || !existsSync(output)) {
-    const detail = [result.stdout, result.stderr].filter(Boolean).join("\n").trim();
-    const where = diagram.sources.join(", ");
-    console.error(`mermaid: failed to render ${variant} SVG for ${where}`);
-    if (detail) console.error(detail);
-    process.exit(result.status || 1);
+  const configPath = join(tmpdir(), `mermaid-config-${process.pid}-${variant}.json`);
+  writeFileSync(configPath, `${JSON.stringify(mermaidConfig(variant), null, 2)}\n`, "utf8");
+  try {
+    const result = spawnSync(
+      mmdc,
+      [
+        "-i",
+        input,
+        "-o",
+        output,
+        "-t",
+        MERMAID_THEME,
+        "-c",
+        configPath,
+        "-b",
+        "transparent",
+        "-p",
+        puppeteerConfig,
+      ],
+      { cwd: ROOT, encoding: "utf8" },
+    );
+    if (result.status !== 0 || !existsSync(output)) {
+      const detail = [result.stdout, result.stderr].filter(Boolean).join("\n").trim();
+      const where = diagram.sources.join(", ");
+      console.error(`mermaid: failed to render ${variant} SVG for ${where}`);
+      if (detail) console.error(detail);
+      process.exit(result.status || 1);
+    }
+  } finally {
+    rmSync(configPath, { force: true });
   }
 }
 
@@ -149,7 +263,7 @@ function replaceInFile(file, diagrams, assetUrl, escaped) {
     assertSvgExists(diagram.light);
     assertSvgExists(diagram.dark);
     count += 1;
-    const figure = figureHtml(diagram, assetUrl);
+    const figure = figureHtml(diagram, assetUrl, escaped);
     return escaped ? escapeXml(figure) : figure;
   });
   if (count > 0) writeFileSync(file, updated, "utf8");
@@ -163,14 +277,19 @@ const HTML_MERMAID_BLOCK =
 const ESCAPED_MERMAID_BLOCK =
   /&lt;pre\b(?:(?!&lt;\/pre&gt;)[\s\S])*?&lt;code\b(?:(?!&lt;\/code&gt;)[\s\S])*?data-lang=(?:&quot;|")mermaid(?:&quot;|")(?:(?!&lt;\/code&gt;)[\s\S])*?&lt;\/code&gt;\s*&lt;\/pre&gt;/gi;
 
-function figureHtml(diagram, assetUrl) {
+function figureHtml(diagram, assetUrl, feed = false) {
   const alt = escapeHtml(diagram.alt || "Diagram");
   const light = escapeHtml(assetUrl(diagram.light));
+  // RSS/Atom bodies are escaped HTML and do not load base.css, so a second
+  // theme image would render beside the first. Feed readers get the light SVG.
+  if (feed) {
+    return `<img src="${light}" alt="${alt}">`;
+  }
   const dark = escapeHtml(assetUrl(diagram.dark));
   return (
     `<figure class="mermaid-diagram">` +
     `<img class="mermaid-diagram-light" src="${light}" alt="${alt}">` +
-    `<img class="mermaid-diagram-dark" src="${dark}" alt="" aria-hidden="true">` +
+    `<img class="mermaid-diagram-dark" src="${dark}" alt="${alt}">` +
     `</figure>`
   );
 }
