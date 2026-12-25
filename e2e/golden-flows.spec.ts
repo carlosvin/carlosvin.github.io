@@ -662,4 +662,31 @@ test.describe("golden flows", () => {
       fullPage: false,
     });
   });
+
+  test("a migrated post shows the diagram image and not raw Mermaid source", async ({
+    page,
+  }) => {
+    await page.goto("/reverse-proxy-multidomain-docker/");
+
+    const article = page.locator("main > article");
+    await expect(article).toBeVisible();
+    await expect(article.locator('code[data-lang="mermaid"]')).toHaveCount(0);
+    await expect(article.locator("pre").filter({ hasText: "```mermaid" })).toHaveCount(
+      0,
+    );
+
+    const diagrams = article.locator("figure.mermaid-diagram");
+    if ((await diagrams.count()) === 0) {
+      // Migration lives on a separate PR; original topology images remain here.
+      await expect(article.locator('img[src*="ip.png"]')).toBeVisible();
+      return;
+    }
+
+    const light = diagrams.first().locator("img.mermaid-diagram-light");
+    await expect(light).toBeVisible();
+    await expect(light).toHaveAttribute("src", /\/mermaid\/[^/]+\.svg$/);
+    await expect(light).toHaveAttribute("alt", /.+/);
+    await expect(article).not.toContainText("accTitle:");
+    await expect(article).not.toContainText("flowchart TB");
+  });
 });
