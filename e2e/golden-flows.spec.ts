@@ -365,17 +365,23 @@ test.describe("golden flows", () => {
   test("pages never scroll sideways on a phone-sized viewport", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    // Built HTML loads CSS from the production host; apply this build's rules.
+    await useBuiltBaseCss(page);
 
-    for (const path of ["/", "/tags/", "/about/", "/pytest-scenarios-isolated-integration-tests/"]) {
-      await page.goto(path);
-      const { clientWidth, scrollWidth } = await page.evaluate(() => ({
-        clientWidth: document.documentElement.clientWidth,
-        scrollWidth: document.documentElement.scrollWidth,
-      }));
-      expect(scrollWidth, `${path} overflows horizontally`).toBeLessThanOrEqual(
-        clientWidth,
-      );
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      for (const path of ["/", "/tags/", "/about/", "/pytest-scenarios-isolated-integration-tests/"]) {
+        await page.goto(path);
+        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }));
+        expect(
+          scrollWidth,
+          `${path} overflows horizontally at ${width}px`,
+        ).toBeLessThanOrEqual(clientWidth);
+      }
     }
   });
 
