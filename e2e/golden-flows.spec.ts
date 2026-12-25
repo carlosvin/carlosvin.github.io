@@ -13,6 +13,16 @@ function localPathFromHref(href: string) {
   return new URL(href, "http://127.0.0.1").pathname;
 }
 
+/** Built HTML loads CSS from the production host; use this build's stylesheet. */
+async function useBuiltBaseCss(page: Page) {
+  await page.route("https://carlosvin.github.io/css/base.css", async (route) => {
+    await route.fulfill({
+      path: "public/css/base.css",
+      contentType: "text/css",
+    });
+  });
+}
+
 async function firstPostTitle(links: Locator) {
   const title = (await links.first().innerText()).trim();
   expect(title.length).toBeGreaterThan(0);
@@ -185,6 +195,7 @@ test.describe("golden flows", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await useBuiltBaseCss(page);
     await page.goto("/git-proxy-config/");
 
     const details = page.locator("main > article > aside details");
@@ -198,6 +209,11 @@ test.describe("golden flows", () => {
     const body = page.locator("main > article > section");
     await expect(toc.getByRole("link").first()).toBeHidden();
 
+    const columns = await page
+      .locator("main > article")
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns);
+    expect(columns.trim().split(/\s+/)).toHaveLength(1);
+
     const tocBox = await toc.boundingBox();
     const bodyBox = await body.boundingBox();
     expect(tocBox).toBeTruthy();
@@ -210,6 +226,7 @@ test.describe("golden flows", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await useBuiltBaseCss(page);
     await page.goto("/building-ai-promptable-fullstack-apps/");
 
     const hero = page.locator("main > article > figure img");
