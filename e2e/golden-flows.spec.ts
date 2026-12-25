@@ -32,7 +32,10 @@ test.describe("golden flows", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Posts" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: "My software engineering journey",
+      }),
     ).toBeVisible();
     await expect(
       headerNav(page).getByRole("link", {
@@ -41,12 +44,12 @@ test.describe("golden flows", () => {
     ).toBeVisible();
 
     const postLinks = page.locator(
-      "section[aria-label='Posts'] article header a",
+      "section[aria-label='Posts'] article h3 a",
     );
     await expect(postLinks.first()).toBeVisible();
     expect(await postLinks.count()).toBeGreaterThan(0);
     await expect(
-      page.locator("section[aria-label='Posts'] article header a", {
+      page.locator("section[aria-label='Posts'] article h3 a", {
         hasText: /^About$/,
       }),
     ).toHaveCount(0);
@@ -130,7 +133,7 @@ test.describe("golden flows", () => {
     ).toBeVisible();
 
     const taggedPosts = page.locator(
-      "section[aria-label='Posts'] article header a",
+      "section[aria-label='Posts'] article h3 a",
     );
     await expect(taggedPosts.first()).toBeVisible();
     const title = await firstPostTitle(taggedPosts);
@@ -236,7 +239,7 @@ test.describe("golden flows", () => {
       await page.goto(`/tags/${tag}/`);
 
       const hrefs = await page
-        .locator("section[aria-label='Posts'] article header a")
+        .locator("section[aria-label='Posts'] article h3 a")
         .evaluateAll((links) =>
           links.map((a) => (a as HTMLAnchorElement).getAttribute("href")),
         );
