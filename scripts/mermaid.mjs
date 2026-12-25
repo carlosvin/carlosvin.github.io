@@ -263,7 +263,7 @@ function replaceInFile(file, diagrams, assetUrl, escaped) {
     assertSvgExists(diagram.light);
     assertSvgExists(diagram.dark);
     count += 1;
-    const figure = figureHtml(diagram, assetUrl);
+    const figure = figureHtml(diagram, assetUrl, escaped);
     return escaped ? escapeXml(figure) : figure;
   });
   if (count > 0) writeFileSync(file, updated, "utf8");
@@ -277,9 +277,14 @@ const HTML_MERMAID_BLOCK =
 const ESCAPED_MERMAID_BLOCK =
   /&lt;pre\b(?:(?!&lt;\/pre&gt;)[\s\S])*?&lt;code\b(?:(?!&lt;\/code&gt;)[\s\S])*?data-lang=(?:&quot;|")mermaid(?:&quot;|")(?:(?!&lt;\/code&gt;)[\s\S])*?&lt;\/code&gt;\s*&lt;\/pre&gt;/gi;
 
-function figureHtml(diagram, assetUrl) {
+function figureHtml(diagram, assetUrl, feed = false) {
   const alt = escapeHtml(diagram.alt || "Diagram");
   const light = escapeHtml(assetUrl(diagram.light));
+  // RSS/Atom bodies are escaped HTML and do not load base.css, so a second
+  // theme image would render beside the first. Feed readers get the light SVG.
+  if (feed) {
+    return `<img src="${light}" alt="${alt}">`;
+  }
   const dark = escapeHtml(assetUrl(diagram.dark));
   return (
     `<figure class="mermaid-diagram">` +
