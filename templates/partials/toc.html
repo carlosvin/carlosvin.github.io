@@ -1,7 +1,19 @@
 {% if page.toc %}
-<aside>
+{# Count only the outline depth this template renders, so a short note
+   does not reserve the sticky left column for hidden headings. #}
+{% set_global toc_heading_count = 0 %}
+{% for h1 in page.toc %}
+{% set_global toc_heading_count = toc_heading_count + 1 %}
+{% if h1.children %}
+{% for h2 in h1.children %}
+{% set_global toc_heading_count = toc_heading_count + 1 %}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% set toc_compact = toc_heading_count <= 6 %}
+<aside{% if toc_compact %} class="toc-compact"{% endif %}>
   <nav aria-label="Contents">
-    <details open>
+    <details{% if not toc_compact %} open{% endif %}>
       <summary>Contents</summary>
       <ul>
         {% for h1 in page.toc %}
