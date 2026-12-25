@@ -34,7 +34,22 @@ One codebase builds all three. Each Netlify **site** sets one `PROMPT_CONCEPT`. 
 
 The UX skills are companions of `tanstack-promptable-fullstack-app-template`. They place the prompt and compose the chat surface. Schemas, loaders, authorization, and the agent loop stay on the architecture skill.
 
-![Architecture diagram: side panel, prompt-first, and agentic shell all enter one chat endpoint. Auth and TraceabilityContext sit on the shared stack. Route-based shells may navigate. The agentic shell re-renders from the tool result.](./shared-contract.svg)
+```mermaid
+flowchart TB
+    accTitle: Architecture diagram: side panel, prompt-first, and agentic shell all enter one chat endpoint. Auth and TraceabilityContext sit on the shared stack. Route-based shells may navigate. The agentic shell re-renders from the tool result.
+    accDescr: Architecture diagram: side panel, prompt-first, and agentic shell all enter one chat endpoint. Auth and TraceabilityContext sit on the shared stack. Route-based shells may navigate. The agentic shell re-renders from the tool result.
+    side["Side panel<br/>Domain route is primary"]
+    promptFirst["Prompt-first<br/>Prompt, then a real route"]
+    agentic["Agentic shell<br/>Tool view is the screen"]
+    stack["One prompt stack<br/>POST /api/chat / system prompt / browser context / maxIterations<br/>Mounted only when getAIAvailability() is true. Thread state lives on the root layout.<br/>Auth ticket + TraceabilityContext on every write."]
+    routes["Route-based shells<br/>navigate / invalidateRouter<br/>Navigation manifest from the router.<br/>Overview and detail share loaders."]
+    agenticOut["Agentic shell<br/>Re-render from the tool result<br/>No in-app routes to open.<br/>Same A2UI chat core, no domain pages."]
+    side --> stack
+    promptFirst --> stack
+    agentic --> stack
+    stack --> routes
+    stack --> agenticOut
+```
 
 *Chrome is a site setting. The prompt stack, the auth ticket, and the server functions are shared.*
 
@@ -75,7 +90,16 @@ The shell is identity plus User Menu, a centered column, and a bottom-pinned com
 
 The model returns data, not markup. There is no iframe guest document and no `dangerouslySetInnerHTML` from tool output.
 
-![A data-only tool result becomes an allowlisted A2UI surface in the host. Unknown component types draw nothing. The host never injects raw HTML.](./agentic-render.svg)
+```mermaid
+flowchart TB
+    accTitle: A data-only tool result becomes an allowlisted A2UI surface in the host. Unknown component types draw nothing. The host never injects raw HTML.
+    accDescr: A data-only tool result becomes an allowlisted A2UI surface in the host. Unknown component types draw nothing. The host never injects raw HTML.
+    tool["Tool result / data only"]
+    catalog["Closed catalog / Mantine 9<br/>A2UI surface in the host<br/>buildTaskViewMessages, acceptA2uiMessages, Surface<br/>presentation: cards, table, kanban, timeline, or chart<br/>Allowlist covers layout, tables, timeline, charts, and kit widgets.<br/>An unknown component type draws nothing.<br/>open-task opens detail locally. toggle-select / mark-selected stay on the host."]
+    host["Host document<br/>Allowlisted A2UI nodes only. No iframe guest HTML. No dangerouslySetInnerHTML from tools or the model."]
+    tool --> catalog
+    catalog --> host
+```
 
 *Closed catalog only. Side and prompt-first mount the same host inside their chrome; they are not a second renderer.*
 
