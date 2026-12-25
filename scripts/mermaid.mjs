@@ -158,8 +158,10 @@ function replaceInFile(file, diagrams, assetUrl, escaped) {
 
 const HTML_MERMAID_BLOCK =
   /<pre\b[^>]*>\s*<code\b[^>]*\bdata-lang=(["'])mermaid\1[^>]*>[\s\S]*?<\/code>\s*<\/pre>/gi;
+// Stay inside one escaped <pre>…</pre>. A bare [\s\S]*? can start at an earlier
+// non-Mermaid block and swallow a later Mermaid fence in the same feed item.
 const ESCAPED_MERMAID_BLOCK =
-  /&lt;pre\b[\s\S]*?data-lang=(?:&quot;|")mermaid(?:&quot;|")[\s\S]*?&lt;\/code&gt;\s*&lt;\/pre&gt;/gi;
+  /&lt;pre\b(?:(?!&lt;\/pre&gt;)[\s\S])*?&lt;code\b(?:(?!&lt;\/code&gt;)[\s\S])*?data-lang=(?:&quot;|")mermaid(?:&quot;|")(?:(?!&lt;\/code&gt;)[\s\S])*?&lt;\/code&gt;\s*&lt;\/pre&gt;/gi;
 
 function figureHtml(diagram, assetUrl) {
   const alt = escapeHtml(diagram.alt || "Diagram");
