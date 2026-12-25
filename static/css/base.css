@@ -420,10 +420,9 @@ section[aria-label="Posts"] article figure img {
   object-position: center;
 }
 
-/* Post hero: fill the frame; crop with cover. SVGs stay contained. */
+/* Post hero: keep the image’s own aspect ratio and show the full preview. */
 main > article > figure {
   display: block;
-  height: 14rem;
   margin: 0 0 1.25rem;
   overflow: hidden;
   border: 1px solid var(--pico-muted-border-color);
@@ -434,13 +433,16 @@ main > article > figure {
 main > article > figure img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   object-position: center;
 }
 
 main > article > figure img[src$=".svg"] {
-  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+  max-height: 14rem;
+  margin-inline: auto;
   padding: 1.25rem;
 }
 
@@ -590,6 +592,29 @@ nav[aria-label="Tags"] .tag-overflow {
   border-style: dashed;
 }
 
+/* Extra post tags stay in a native disclosure so a long list does not
+   push the article down. Listing cards keep the +N count instead.
+   Pico lays nav out as a row, so stack the first tags above the disclosure. */
+main > article > nav[aria-label="Tags"]:has(> details) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+
+main > article > nav[aria-label="Tags"] details {
+  margin: 0;
+}
+
+main > article > nav[aria-label="Tags"] details summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+main > article > nav[aria-label="Tags"] details ul {
+  margin-top: 0.5rem;
+}
+
 /* The tag index is the only page where a Tags nav is a direct child of the
    article; give that browse-oriented list roomier targets. */
 main > article > nav[aria-label="Tags"] ul {
@@ -635,7 +660,7 @@ main > article {
 @media (min-width: 1024px) {
   /* Remove Pico's card padding so the Contents outline can sit at the left
      edge of the main column instead of being clipped by 1.25rem of padding. */
-  main > article:has(> aside) {
+  main > article:has(> aside:not(.toc-compact)) {
     padding: 0;
     /* TOC uses the left margin: 14rem minimum, up to 20vw on wide screens. */
     grid-template-columns: minmax(14rem, 20vw) minmax(0, 1fr);
@@ -648,7 +673,7 @@ main > article {
       "toc footer";
   }
 
-  main > article > aside {
+  main > article > aside:not(.toc-compact) {
     position: sticky;
     top: 4.5rem;
     align-self: start;
@@ -657,17 +682,17 @@ main > article {
   }
 
   /* Outline, not a disclosure: always visible beside the post. */
-  main > article > aside summary {
+  main > article > aside:not(.toc-compact) summary {
     pointer-events: none;
   }
 
-  main > article > aside summary::-webkit-details-marker,
-  main > article > aside summary::marker {
+  main > article > aside:not(.toc-compact) summary::-webkit-details-marker,
+  main > article > aside:not(.toc-compact) summary::marker {
     content: "";
     display: none;
   }
 
-  main > article > aside summary::after {
+  main > article > aside:not(.toc-compact) summary::after {
     display: none;
   }
 }
@@ -681,12 +706,17 @@ main > article > aside {
   padding: 0.85rem 1rem;
 }
 
-/* Stacked (mobile) layout: give the Contents card breathing room before
-   the article body that follows it. */
+/* Stacked layout: give the Contents card breathing room before the
+   article body that follows it. Compact outlines stay in this flow
+   on desktop as well. */
 @media (max-width: 1023.98px) {
   main > article > aside {
     margin-bottom: 1.25rem;
   }
+}
+
+main > article > aside.toc-compact {
+  margin-bottom: 1.25rem;
 }
 
 main > article > aside summary {

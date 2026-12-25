@@ -387,12 +387,13 @@ test.describe("golden flows", () => {
     await expect(card.locator("nav[aria-label='Tags'] a")).toHaveCount(3);
     await expect(card.locator(".tag-overflow")).toHaveText("+10");
 
-    // The post itself still lists every tag.
+    // The post shows the first tags, then a disclosure for the rest.
     await page.goto("/building-ai-promptable-fullstack-apps/");
-    const postTags = page.locator(
-      "main > article > nav[aria-label='Tags'] a",
-    );
-    expect(await postTags.count()).toBe(13);
+    const postTagNav = page.locator("main > article > nav[aria-label='Tags']");
+    await expect(postTagNav.locator(":scope > ul a")).toHaveCount(6);
+    await expect(postTagNav.locator("details")).toBeVisible();
+    await postTagNav.locator("summary").click();
+    await expect(postTagNav.locator("a")).toHaveCount(13);
     await expect(page.locator("main > article .tag-overflow")).toHaveCount(0);
   });
 
