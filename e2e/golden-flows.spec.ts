@@ -402,14 +402,22 @@ test.describe("golden flows", () => {
       headerNav(page).getByRole("link", { name: "About", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     await expect(
-      headerNav(page).getByRole("link", { name: "LLM", exact: true }),
+      headerNav(page).getByRole("link", { name: "Tags", exact: true }),
     ).not.toHaveAttribute("aria-current", "page");
+
+    await page.goto("/tags/");
+    await expect(
+      headerNav(page).getByRole("link", { name: "Tags", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
-  test("nav includes a link to the LLM index", async ({ page }) => {
+  test("footer includes a link to the LLM index", async ({ page }) => {
     await page.goto("/");
 
-    const llmLink = headerNav(page).getByRole("link", { name: "LLM", exact: true });
+    await expect(
+      headerNav(page).getByRole("link", { name: "LLM", exact: true }),
+    ).toHaveCount(0);
+    const llmLink = page.locator("footer").getByRole("link", { name: "LLM", exact: true });
     await expect(llmLink).toHaveAttribute("href", /llms\.txt$/);
 
     const response = await page.goto("/llms.txt");
