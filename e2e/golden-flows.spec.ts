@@ -385,6 +385,31 @@ test.describe("golden flows", () => {
     }
   });
 
+  test("article tables and long inline code stay within the phone viewport", async ({
+    page,
+  }) => {
+    await useBuiltBaseCss(page);
+
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      for (const path of [
+        "/rest-service-go-vs-java/",
+        "/tanstack-router-opinionated-conventions-production-react-apps/",
+      ]) {
+        await page.goto(path);
+        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }));
+        expect(
+          scrollWidth,
+          `${path} overflows horizontally at ${width}px`,
+        ).toBe(clientWidth);
+      }
+    }
+  });
+
   test("tag pills meet the WCAG 2.2 minimum target size", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/tags/");
