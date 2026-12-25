@@ -15,7 +15,19 @@ We have several server applications in the same development environment, each ap
 
 With Docker those applications have the same IP address. One way to differentiate and access to an specific application is exposing different ports.
 
-![Containers exposing the same IP address and different ports.](ip.png)
+```mermaid
+flowchart TB
+    accTitle: Containers exposing the same IP address and different ports.
+    accDescr: Containers exposing the same IP address and different ports.
+    subgraph containerA["Container A"]
+        appA(("App A"))
+    end
+    subgraph containerB["Container B"]
+        appB(("App B"))
+    end
+    appA --- addrA["10.20.30.40:8080"]
+    appB --- addrB["10.20.30.40:8081"]
+```
 
 * If we want to call to **"Application A"** we will do: `GET http://10.20.30.40:8080/colors/red`.
 * If we want to call to **"Application B"** we will do: `GET http://10.20.30.40:8081/fruits/tomato`.
@@ -27,7 +39,19 @@ It would be **simpler and easier** to remind something like:
 * Calling **"Application A"**: `GET http://a.domain.com/colors/red`.
 * Calling **"Application B"**: `GET http://b.domain.com/fruits/tomato`.
 
-![Accessing applications by domain name.](domain.png)
+```mermaid
+flowchart TB
+    accTitle: Accessing applications by domain name.
+    accDescr: Accessing applications by domain name.
+    subgraph containerA["Container A"]
+        appA(("App A"))
+    end
+    subgraph containerB["Container B"]
+        appB(("App B"))
+    end
+    appA --- domainA["a.domain.com"]
+    appB --- domainB["b.domain.com"]
+```
 
 Get that extra semantic value is much simpler than I thought at the beginning and you will see below.
 
@@ -37,7 +61,21 @@ I said it is easy, because we almost have to do nothing, another container will 
 
 So, we will have 2 applications + 1 proxy, that is 3 containers.
 
-![3 containers, 2 applications and 1 proxy](proxy.png)
+```mermaid
+flowchart TB
+    accTitle: 3 containers, 2 applications and 1 proxy
+    accDescr: 3 containers, 2 applications and 1 proxy
+    subgraph containerA["Container A"]
+        appA(("App A"))
+    end
+    subgraph containerB["Container B"]
+        appB(("App B"))
+    end
+    appA --- proxy["Proxy Container"]
+    appB --- proxy
+    proxy --- domainA["a.domain.com"]
+    proxy --- domainB["b.domain.com"]
+```
 
 > **Note**: You can download the full example at [https://github.com/carlosvin/docker-reverse-proxy-multi-domain](https://github.com/carlosvin/docker-reverse-proxy-multi-domain).
 
