@@ -181,6 +181,55 @@ test.describe("golden flows", () => {
     expect(tocBox!.y).toBeLessThan(bodyBox!.y + bodyBox!.height);
   });
 
+  test("a short post keeps Contents closed and skips the desktop outline column", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/git-proxy-config/");
+
+    const details = page.locator("main > article > aside details");
+    await expect(details).toBeVisible();
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(
+      false,
+    );
+    await expect(page.locator("main > article > aside")).toHaveClass(/toc-compact/);
+
+    const toc = page.getByRole("navigation", { name: "Contents" });
+    const body = page.locator("main > article > section");
+    await expect(toc.getByRole("link").first()).toBeHidden();
+
+    const tocBox = await toc.boundingBox();
+    const bodyBox = await body.boundingBox();
+    expect(tocBox).toBeTruthy();
+    expect(bodyBox).toBeTruthy();
+    // Compact outline stays in the article flow, above the body.
+    expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
+  });
+
+  test("a phone post hero keeps the preview image aspect ratio", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/building-ai-promptable-fullstack-apps/");
+
+    const hero = page.locator("main > article > figure img");
+    await expect(hero).toBeVisible();
+    await expect
+      .poll(async () => hero.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+
+    const ratios = await hero.evaluate((img: HTMLImageElement) => {
+      const box = img.getBoundingClientRect();
+      return {
+        rendered: box.width / box.height,
+        natural: img.naturalWidth / img.naturalHeight,
+        objectFit: getComputedStyle(img).objectFit,
+      };
+    });
+    expect(ratios.objectFit).toBe("contain");
+    expect(Math.abs(ratios.rendered - ratios.natural)).toBeLessThan(0.03);
+  });
+
   test("code blocks have working copy button with feedback", async ({
     page,
     context,
