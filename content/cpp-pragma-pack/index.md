@@ -28,13 +28,24 @@ struct SampleStruct {
 
 If we get the instance size using `sizeof` we should get 5 bytes size and memory would be like:
 
-![5 bytes struct which uses 5 bytes in memory](./5b.png)
+| Field | Bytes |
+| --- | --- |
+| Flag | 1 |
+| Timeout | 2–5 |
+
+*5 bytes struct which uses 5 bytes in memory*
 
 **But** is not that simple, memory alignment depends on compiler and system. We will learn how to control compiler alignment policy, so we can avoid getting unexpected allocation memory sizes.
 
 For example, in my local host, if I get the `sizeof` the previous structure without `pragma` declarations, **I get a 8 bytes size**. We are getting 8 Bytes instead of expected 5 Bytes because the compiler allocates more memory at the end of structure so it fits in 2n bytes blocks. Memory actually looks like:
 
-![5 bytes structure that actually spends 8 bytes in memory](./8b.png)
+| Field | Bytes |
+| --- | --- |
+| Flag | 1 |
+| Unused | 2–4 |
+| Timeout | 5–8 |
+
+*5 bytes structure that actually spends 8 bytes in memory*
 
 Example output:
 
