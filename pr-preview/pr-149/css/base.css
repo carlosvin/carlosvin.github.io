@@ -129,7 +129,8 @@ body > footer {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  max-width: min(100%, 22rem);
+  /* 22rem plus min(100%) made the title wrap on wide screens; 32rem fits one line. */
+  max-width: 32rem;
   font-weight: 600;
 }
 
@@ -171,12 +172,16 @@ header nav label:has([role="switch"]) {
   }
 
   header nav {
-    row-gap: 0.15rem;
-    padding-block: 0.35rem;
+    row-gap: 0.1rem;
+    padding-block: 0.2rem;
   }
 
   header nav li {
-    padding-block: 0.2rem;
+    padding-block: 0.1rem;
+  }
+
+  .brand {
+    max-width: min(100%, 22rem);
   }
 
   .brand span {
@@ -187,6 +192,18 @@ header nav label:has([role="switch"]) {
     height: 1.75rem;
     width: 1.75rem;
   }
+
+  .nav-search input[type="search"] {
+    min-height: 2.25rem;
+    margin: 0;
+    padding-block: 0.3rem;
+  }
+}
+
+/* Keep the LLM text link on the same row as the RSS icon. */
+body > footer nav li:has(> a:not(:has(img))) {
+  display: flex;
+  align-items: center;
 }
 
 #search-results {
@@ -293,6 +310,21 @@ nav[aria-label="Jump to year"] a:hover,
 nav[aria-label="Jump to year"] a:focus-visible {
   color: var(--pico-primary);
   border-color: var(--pico-primary);
+}
+
+/* Phones: keep the year jumps in a compact wrapping row so the first post
+   is not pushed below a stack of full-size pills. */
+@media (max-width: 767.98px) {
+  nav[aria-label="Jump to year"] {
+    gap: 0.25rem;
+    margin-bottom: 0.7rem;
+  }
+
+  nav[aria-label="Jump to year"] a {
+    min-height: 1.5rem;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.75rem;
+  }
 }
 
 /* Equal-width columns that reflow by available space: a lone card in a year
@@ -420,10 +452,33 @@ section[aria-label="Posts"] article figure img {
   object-position: center;
 }
 
-/* Post hero: fill the frame; crop with cover. SVGs stay contained. */
+/* Text header fills the preview slot when a post has no image, so mixed
+   rows share one card structure without invented artwork. */
+section[aria-label="Posts"] article figure:not(:has(img)) {
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 9.5rem;
+  padding: 0;
+}
+
+section[aria-label="Posts"] article figure:not(:has(img)) h3 {
+  margin: 0;
+}
+
+/* Side-by-side cards: keep the shared slot, and center the title in the band. */
+@media (min-width: 768px) {
+  section[aria-label="Posts"] article figure:not(:has(img)) {
+    align-items: center;
+    padding: 0.85rem 0.15rem;
+    background: var(--pico-card-sectioning-background-color, var(--pico-background-color));
+    border-radius: var(--pico-border-radius);
+  }
+}
+
+/* Post hero: keep the image’s own aspect ratio and show the full preview. */
+
 main > article > figure {
   display: block;
-  height: 14rem;
   margin: 0 0 1.25rem;
   overflow: hidden;
   border: 1px solid var(--pico-muted-border-color);
@@ -434,13 +489,16 @@ main > article > figure {
 main > article > figure img {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   object-position: center;
 }
 
 main > article > figure img[src$=".svg"] {
-  object-fit: contain;
+  width: auto;
+  max-width: 100%;
+  max-height: 14rem;
+  margin-inline: auto;
   padding: 1.25rem;
 }
 
@@ -498,6 +556,19 @@ main > article > section > table,
 main > article > section > details,
 main > article > section > iframe {
   max-inline-size: none;
+}
+
+/* Wide tables scroll inside their own box instead of stretching the page. */
+main > article table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Pico inline code is inline-block, so long tokens do not wrap by default. */
+main > article :not(pre) > code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 main > article > section p,
@@ -607,6 +678,29 @@ nav[aria-label="Tags"] .tag-overflow {
   border-style: dashed;
 }
 
+/* Extra post tags stay in a native disclosure so a long list does not
+   push the article down. Listing cards keep the +N count instead.
+   Pico lays nav out as a row, so stack the first tags above the disclosure. */
+main > article > nav[aria-label="Tags"]:has(> details) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.5rem;
+}
+
+main > article > nav[aria-label="Tags"] details {
+  margin: 0;
+}
+
+main > article > nav[aria-label="Tags"] details summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+main > article > nav[aria-label="Tags"] details ul {
+  margin-top: 0.5rem;
+}
+
 /* The tag index is the only page where a Tags nav is a direct child of the
    article; give that browse-oriented list roomier targets. */
 main > article > nav[aria-label="Tags"] ul {
@@ -652,7 +746,7 @@ main > article {
 @media (min-width: 1024px) {
   /* Remove Pico's card padding so the Contents outline can sit at the left
      edge of the main column instead of being clipped by 1.25rem of padding. */
-  main > article:has(> aside) {
+  main > article:has(> aside:not(.toc-compact)) {
     padding: 0;
     /* TOC uses the left margin: 14rem minimum, up to 20vw on wide screens. */
     grid-template-columns: minmax(14rem, 20vw) minmax(0, 1fr);
@@ -665,7 +759,7 @@ main > article {
       "toc footer";
   }
 
-  main > article > aside {
+  main > article > aside:not(.toc-compact) {
     position: sticky;
     top: 4.5rem;
     align-self: start;
@@ -674,17 +768,17 @@ main > article {
   }
 
   /* Outline, not a disclosure: always visible beside the post. */
-  main > article > aside summary {
+  main > article > aside:not(.toc-compact) summary {
     pointer-events: none;
   }
 
-  main > article > aside summary::-webkit-details-marker,
-  main > article > aside summary::marker {
+  main > article > aside:not(.toc-compact) summary::-webkit-details-marker,
+  main > article > aside:not(.toc-compact) summary::marker {
     content: "";
     display: none;
   }
 
-  main > article > aside summary::after {
+  main > article > aside:not(.toc-compact) summary::after {
     display: none;
   }
 }
@@ -698,12 +792,17 @@ main > article > aside {
   padding: 0.85rem 1rem;
 }
 
-/* Stacked (mobile) layout: give the Contents card breathing room before
-   the article body that follows it. */
+/* Stacked layout: give the Contents card breathing room before the
+   article body that follows it. Compact outlines stay in this flow
+   on desktop as well. */
 @media (max-width: 1023.98px) {
   main > article > aside {
     margin-bottom: 1.25rem;
   }
+}
+
+main > article > aside.toc-compact {
+  margin-bottom: 1.25rem;
 }
 
 main > article > aside summary {
@@ -757,6 +856,19 @@ main > article > aside a[aria-current] {
 
 main > article > aside li:has(> a[aria-current]) {
   border-left-color: var(--pico-primary);
+}
+
+/* Copyright, site links, and social icons share one footer row on wide
+   screens and wrap instead of squeezing on phones. */
+body > footer nav {
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.35rem;
+}
+
+body > footer nav > ul {
+  flex-shrink: 0;
 }
 
 /* Social icons - adapt to theme */
