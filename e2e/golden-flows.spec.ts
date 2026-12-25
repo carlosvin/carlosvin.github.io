@@ -13,6 +13,16 @@ function localPathFromHref(href: string) {
   return new URL(href, "http://127.0.0.1").pathname;
 }
 
+/** Built HTML loads CSS from the production host; use this build's stylesheet. */
+async function useBuiltBaseCss(page: Page) {
+  await page.route("https://carlosvin.github.io/css/base.css", async (route) => {
+    await route.fulfill({
+      path: "public/css/base.css",
+      contentType: "text/css",
+    });
+  });
+}
+
 async function firstPostTitle(links: Locator) {
   const title = (await links.first().innerText()).trim();
   expect(title.length).toBeGreaterThan(0);
@@ -32,7 +42,10 @@ test.describe("golden flows", () => {
     await page.goto("/");
 
     await expect(
-      page.getByRole("heading", { level: 1, name: "Posts" }),
+      page.getByRole("heading", {
+        level: 1,
+        name: "My software engineering journey",
+      }),
     ).toBeVisible();
     await expect(
       headerNav(page).getByRole("link", {
@@ -41,12 +54,12 @@ test.describe("golden flows", () => {
     ).toBeVisible();
 
     const postLinks = page.locator(
-      "section[aria-label='Posts'] article header a",
+      "section[aria-label='Posts'] article h3 a",
     );
     await expect(postLinks.first()).toBeVisible();
     expect(await postLinks.count()).toBeGreaterThan(0);
     await expect(
-      page.locator("section[aria-label='Posts'] article header a", {
+      page.locator("section[aria-label='Posts'] article h3 a", {
         hasText: /^About$/,
       }),
     ).toHaveCount(0);
@@ -130,7 +143,7 @@ test.describe("golden flows", () => {
     ).toBeVisible();
 
     const taggedPosts = page.locator(
-      "section[aria-label='Posts'] article header a",
+      "section[aria-label='Posts'] article h3 a",
     );
     await expect(taggedPosts.first()).toBeVisible();
     const title = await firstPostTitle(taggedPosts);
@@ -179,6 +192,62 @@ test.describe("golden flows", () => {
     // Desktop: outline is a left column; it must not cover the post text.
     expect(tocBox!.x + tocBox!.width).toBeLessThanOrEqual(bodyBox!.x + 2);
     expect(tocBox!.y).toBeLessThan(bodyBox!.y + bodyBox!.height);
+  });
+
+  test("a short post keeps Contents closed and skips the desktop outline column", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await useBuiltBaseCss(page);
+    await page.goto("/git-proxy-config/");
+
+    const details = page.locator("main > article > aside details");
+    await expect(details).toBeVisible();
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(
+      false,
+    );
+    await expect(page.locator("main > article > aside")).toHaveClass(/toc-compact/);
+
+    const toc = page.getByRole("navigation", { name: "Contents" });
+    const body = page.locator("main > article > section");
+    await expect(toc.getByRole("link").first()).toBeHidden();
+
+    const columns = await page
+      .locator("main > article")
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns);
+    expect(columns.trim().split(/\s+/)).toHaveLength(1);
+
+    const tocBox = await toc.boundingBox();
+    const bodyBox = await body.boundingBox();
+    expect(tocBox).toBeTruthy();
+    expect(bodyBox).toBeTruthy();
+    // Compact outline stays in the article flow, above the body.
+    expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
+  });
+
+  test("a phone post hero keeps the preview image aspect ratio", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await useBuiltBaseCss(page);
+    await page.goto("/building-ai-promptable-fullstack-apps/");
+
+    const hero = page.locator("main > article > figure img");
+    await expect(hero).toBeVisible();
+    await expect
+      .poll(async () => hero.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+
+    const ratios = await hero.evaluate((img: HTMLImageElement) => {
+      const box = img.getBoundingClientRect();
+      return {
+        rendered: box.width / box.height,
+        natural: img.naturalWidth / img.naturalHeight,
+        objectFit: getComputedStyle(img).objectFit,
+      };
+    });
+    expect(ratios.objectFit).toBe("contain");
+    expect(Math.abs(ratios.rendered - ratios.natural)).toBeLessThan(0.03);
   });
 
   test("code blocks have working copy button with feedback", async ({
@@ -236,7 +305,7 @@ test.describe("golden flows", () => {
       await page.goto(`/tags/${tag}/`);
 
       const hrefs = await page
-        .locator("section[aria-label='Posts'] article header a")
+        .locator("section[aria-label='Posts'] article h3 a")
         .evaluateAll((links) =>
           links.map((a) => (a as HTMLAnchorElement).getAttribute("href")),
         );
@@ -296,17 +365,48 @@ test.describe("golden flows", () => {
   test("pages never scroll sideways on a phone-sized viewport", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+    // Built HTML loads CSS from the production host; apply this build's rules.
+    await useBuiltBaseCss(page);
 
-    for (const path of ["/", "/tags/", "/about/", "/pytest-scenarios-isolated-integration-tests/"]) {
-      await page.goto(path);
-      const { clientWidth, scrollWidth } = await page.evaluate(() => ({
-        clientWidth: document.documentElement.clientWidth,
-        scrollWidth: document.documentElement.scrollWidth,
-      }));
-      expect(scrollWidth, `${path} overflows horizontally`).toBeLessThanOrEqual(
-        clientWidth,
-      );
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      for (const path of ["/", "/tags/", "/about/", "/pytest-scenarios-isolated-integration-tests/"]) {
+        await page.goto(path);
+        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }));
+        expect(
+          scrollWidth,
+          `${path} overflows horizontally at ${width}px`,
+        ).toBeLessThanOrEqual(clientWidth);
+      }
+    }
+  });
+
+  test("article tables and long inline code stay within the phone viewport", async ({
+    page,
+  }) => {
+    await useBuiltBaseCss(page);
+
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      for (const path of [
+        "/rest-service-go-vs-java/",
+        "/tanstack-router-opinionated-conventions-production-react-apps/",
+      ]) {
+        await page.goto(path);
+        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }));
+        expect(
+          scrollWidth,
+          `${path} overflows horizontally at ${width}px`,
+        ).toBe(clientWidth);
+      }
     }
   });
 
@@ -387,12 +487,13 @@ test.describe("golden flows", () => {
     await expect(card.locator("nav[aria-label='Tags'] a")).toHaveCount(3);
     await expect(card.locator(".tag-overflow")).toHaveText("+10");
 
-    // The post itself still lists every tag.
+    // The post shows the first tags, then a disclosure for the rest.
     await page.goto("/building-ai-promptable-fullstack-apps/");
-    const postTags = page.locator(
-      "main > article > nav[aria-label='Tags'] a",
-    );
-    expect(await postTags.count()).toBe(13);
+    const postTagNav = page.locator("main > article > nav[aria-label='Tags']");
+    await expect(postTagNav.locator(":scope > ul a")).toHaveCount(6);
+    await expect(postTagNav.locator("details")).toBeVisible();
+    await postTagNav.locator("summary").click();
+    await expect(postTagNav.locator("a")).toHaveCount(13);
     await expect(page.locator("main > article .tag-overflow")).toHaveCount(0);
   });
 
@@ -402,14 +503,22 @@ test.describe("golden flows", () => {
       headerNav(page).getByRole("link", { name: "About", exact: true }),
     ).toHaveAttribute("aria-current", "page");
     await expect(
-      headerNav(page).getByRole("link", { name: "LLM", exact: true }),
+      headerNav(page).getByRole("link", { name: "Tags", exact: true }),
     ).not.toHaveAttribute("aria-current", "page");
+
+    await page.goto("/tags/");
+    await expect(
+      headerNav(page).getByRole("link", { name: "Tags", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
-  test("nav includes a link to the LLM index", async ({ page }) => {
+  test("footer includes a link to the LLM index", async ({ page }) => {
     await page.goto("/");
 
-    const llmLink = headerNav(page).getByRole("link", { name: "LLM", exact: true });
+    await expect(
+      headerNav(page).getByRole("link", { name: "LLM", exact: true }),
+    ).toHaveCount(0);
+    const llmLink = page.locator("footer").getByRole("link", { name: "LLM", exact: true });
     await expect(llmLink).toHaveAttribute("href", /llms\.txt$/);
 
     const response = await page.goto("/llms.txt");

@@ -33,3 +33,6 @@ I'm now Staff AI Enterprise Architect at [MongoDB](https://www.mongodb.com/). Th
 ## Contact
 
 I'm always open to new opportunities and collaborations. Feel free to reach out if you'd like to connect!
+
+- [GitHub](https://github.com/carlosvin)
+- [LinkedIn](https://linkedin.com/in/carlosvin)
