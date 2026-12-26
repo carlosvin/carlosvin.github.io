@@ -13,13 +13,26 @@
 
     var summary = menu.querySelector("summary");
 
+    function syncSummaryLabel() {
+      if (!summary) {
+        return;
+      }
+      var expanded = menu.open && !isDesktop();
+      summary.setAttribute("aria-label", expanded ? "Close menu" : "Menu");
+    }
+
+    function setMenuOpen(open) {
+      menu.open = open;
+      syncSummaryLabel();
+    }
+
     function syncToViewport() {
-      menu.open = isDesktop();
+      setMenuOpen(isDesktop());
     }
 
     function closeIfMobile() {
       if (!isDesktop()) {
-        menu.open = false;
+        setMenuOpen(false);
       }
     }
 
@@ -31,11 +44,13 @@
       desktopQuery.addListener(syncToViewport);
     }
 
+    menu.addEventListener("toggle", syncSummaryLabel);
+
     if (summary) {
       summary.addEventListener("click", function (e) {
         if (isDesktop()) {
           e.preventDefault();
-          menu.open = true;
+          setMenuOpen(true);
         }
       });
     }
@@ -53,7 +68,7 @@
       if (results && !results.hidden) {
         return;
       }
-      menu.open = false;
+      setMenuOpen(false);
       if (summary) {
         summary.focus();
       }
@@ -66,7 +81,23 @@
       if (menu.contains(e.target)) {
         return;
       }
-      menu.open = false;
+      setMenuOpen(false);
+    });
+
+    menu.addEventListener("focusout", function (e) {
+      if (isDesktop() || !menu.open) {
+        return;
+      }
+      var next = e.relatedTarget;
+      if (next && menu.contains(next)) {
+        return;
+      }
+      // A null relatedTarget is usually a click on non-focusable page chrome;
+      // the click handler closes the menu in that case.
+      if (!next) {
+        return;
+      }
+      setMenuOpen(false);
     });
   }
 
