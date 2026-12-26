@@ -23,6 +23,19 @@ async function useBuiltBaseCss(page: Page) {
   });
 }
 
+/** Built HTML also loads nav/search scripts from the production host. */
+async function useBuiltNavAssets(page: Page) {
+  await useBuiltBaseCss(page);
+  for (const file of ["nav.js", "search.js", "theme.js"]) {
+    await page.route(`https://carlosvin.github.io/js/${file}`, async (route) => {
+      await route.fulfill({
+        path: `public/js/${file}`,
+        contentType: "text/javascript",
+      });
+    });
+  }
+}
+
 async function firstPostTitle(links: Locator) {
   const title = (await links.first().innerText()).trim();
   expect(title.length).toBeGreaterThan(0);
@@ -125,6 +138,166 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("heading", { name: "About this blog" }),
     ).toBeVisible();
+  });
+
+  test("a phone header keeps links in the burger menu", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await useBuiltNavAssets(page);
+    await page.goto("/");
+
+    const burger = page.getByLabel("Menu", { exact: true });
+    const about = headerNav(page).getByRole("link", { name: "About", exact: true });
+    const search = page.getByRole("combobox", { name: "Search posts" });
+
+    await expect(burger).toBeVisible();
+    await expect(about).toBeHidden();
+    await expect(search).toBeHidden();
+
+    await burger.click();
+    await expect(page.getByLabel("Close menu")).toBeVisible();
+    await expect(about).toBeVisible();
+    await expect(search).toBeVisible();
+    await expect(
+      headerNav(page).getByRole("switch", { name: "Dark mode" }),
+    ).toBeVisible();
+
+    // Built hrefs point at the production host; open the same path locally.
+    await openLocalLink(page, about);
+    await expect(page).toHaveURL(/\/about\/?$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "About" }),
+    ).toBeVisible();
+    await expect(page.getByLabel("Menu", { exact: true })).toBeVisible();
+    await expect(about).toBeHidden();
+  });
+
+  test("the phone burger closes on Escape and outside click", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await useBuiltNavAssets(page);
+    await page.goto("/");
+
+    const menu = page.locator("header details.nav-menu");
+    const burger = page.getByLabel("Menu", { exact: true });
+    const about = headerNav(page).getByRole("link", { name: "About", exact: true });
+
+    await burger.click();
+    await expect(about).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(about).toBeHidden();
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await expect(burger).toBeVisible();
+
+    await burger.click();
+    await expect(about).toBeVisible();
+    await page.locator("main").click({ position: { x: 20, y: 400 } });
+    await expect(about).toBeHidden();
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+  });
+
+  test("tabbing out of the phone menu closes it", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await useBuiltNavAssets(page);
+    await page.goto("/");
+
+    const menu = page.locator("header details.nav-menu");
+    const about = headerNav(page).getByRole("link", { name: "About", exact: true });
+
+    await page.getByLabel("Menu", { exact: true }).click();
+    await expect(page.getByLabel("Close menu")).toBeVisible();
+    await page.getByRole("combobox", { name: "Search posts" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(about).toBeHidden();
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await expect(page.getByLabel("Menu", { exact: true })).toBeVisible();
+  });
+
+  test("Escape from phone search results leaves the burger menu open", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await useBuiltNavAssets(page);
+    await page.goto("/");
+
+    const menu = page.locator("header details.nav-menu");
+    const burger = page.getByLabel("Menu", { exact: true });
+    const search = page.getByRole("combobox", { name: "Search posts" });
+
+    await burger.click();
+    await search.click();
+    await search.pressSequentially("python", { delay: 30 });
+    await expect(
+      page.locator("#search-results [role='listbox'] a").first(),
+    ).toBeVisible({ timeout: 15_000 });
+
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#search-results")).toBeHidden();
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(true);
+    await expect(search).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+  });
+
+  test("slash opens the phone burger and focuses search", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await useBuiltNavAssets(page);
+    await page.goto("/");
+
+    await page.keyboard.press("/");
+    await expect(page.getByRole("combobox", { name: "Search posts" })).toBeFocused();
+    expect(
+      await page
+        .locator("header details.nav-menu")
+        .evaluate((el: HTMLDetailsElement) => el.open),
+    ).toBe(true);
+  });
+
+  test("the burger yields to the inline nav at the 768px breakpoint", async ({
+    page,
+  }) => {
+    await useBuiltNavAssets(page);
+    await page.setViewportSize({ width: 767, height: 812 });
+    await page.goto("/");
+
+    const burger = page.getByLabel("Menu", { exact: true });
+    const about = headerNav(page).getByRole("link", { name: "About", exact: true });
+    await expect(burger).toBeVisible();
+    await expect(about).toBeHidden();
+
+    await page.setViewportSize({ width: 768, height: 812 });
+    await expect(burger).toBeHidden();
+    await expect(about).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Search posts" })).toBeVisible();
+  });
+
+  test("desktop nav links stay available without JavaScript", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1280, height: 720 },
+    });
+    const page = await context.newPage();
+    await useBuiltBaseCss(page);
+    await page.goto("/");
+
+    await expect(page.locator("header details.nav-menu > summary")).toBeHidden();
+    await expect(
+      headerNav(page).getByRole("link", { name: "About", exact: true }),
+    ).toBeVisible();
+    await expect(
+      headerNav(page).getByRole("link", { name: "Tags", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("combobox", { name: "Search posts" }),
+    ).toBeVisible();
+    await expect(
+      headerNav(page).getByRole("switch", { name: "Dark mode" }),
+    ).toBeVisible();
+
+    await context.close();
   });
 
   test("browse tags, filter, then open a tagged post", async ({ page }) => {

@@ -301,6 +301,10 @@ function initSearch() {
       return;
     }
     e.preventDefault();
+    var menu = document.querySelector("header details.nav-menu");
+    if (menu && !menu.open) {
+      menu.open = true;
+    }
     $searchInput.focus();
   });
 
