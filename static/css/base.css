@@ -60,11 +60,93 @@ header nav {
   row-gap: 0.5rem;
 }
 
-/* Both nav rows wrap: without this the search field cannot leave the row it
-   shares with the links and pushes the page into horizontal scroll on phones. */
-header nav > ul {
+/* Wrap the inline desktop row if the links and search run out of space. */
+header nav ul {
   flex-wrap: wrap;
   row-gap: 0.25rem;
+}
+
+/* The menu list sits in <details>, so Pico's first/last ul margins would
+   treat the brand list as both ends of the bar and indent the menu list. */
+header nav > ul {
+  margin-right: 0;
+}
+
+header .nav-menu {
+  margin: 0;
+}
+
+header .nav-menu > ul {
+  margin-left: 0;
+}
+
+header .nav-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pico-color);
+}
+
+header .nav-menu > summary::-webkit-details-marker,
+header .nav-menu > summary::marker {
+  display: none;
+  content: "";
+}
+
+header .nav-menu > summary::after {
+  display: none;
+}
+
+header .nav-menu[open] > summary {
+  margin-bottom: 0;
+}
+
+.nav-menu-icon,
+.nav-menu-icon::before,
+.nav-menu-icon::after {
+  display: block;
+  width: 1.2rem;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+.nav-menu-icon {
+  position: relative;
+}
+
+.nav-menu-icon::before,
+.nav-menu-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-menu-icon::before {
+  top: -0.4rem;
+}
+
+.nav-menu-icon::after {
+  top: 0.4rem;
+}
+
+header .nav-menu[open] .nav-menu-icon {
+  background: transparent;
+}
+
+header .nav-menu[open] .nav-menu-icon::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+header .nav-menu[open] .nav-menu-icon::after {
+  top: 0;
+  transform: rotate(-45deg);
 }
 
 /* Top bar spans the full viewport; only the nav row is padded in. */
@@ -91,7 +173,7 @@ header nav {
   padding: 0 var(--pico-spacing);
 }
 
-header nav > ul:last-of-type {
+header .nav-menu > ul {
   margin-right: calc(var(--pico-nav-element-spacing-horizontal) * -1);
 }
 
@@ -158,26 +240,58 @@ header nav label:has([role="switch"]) {
   min-width: 0;
 }
 
-/* On phones the field takes a row of its own instead of overflowing the bar.
-   The bar then costs three rows, so tighten it back up. */
+/* Compact bar: brand + burger. Links, theme, and search live in the disclosure. */
 @media (max-width: 767.98px) {
-  header nav > ul:last-of-type {
-    flex: 1 1 100%;
-    margin-right: 0;
-  }
-
-  .nav-search {
-    flex-basis: 100%;
-    padding-inline: 0;
-  }
-
   header nav {
-    row-gap: 0.1rem;
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: center;
+    row-gap: 0;
     padding-block: 0.2rem;
+  }
+
+  header nav > ul {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
   }
 
   header nav li {
     padding-block: 0.1rem;
+  }
+
+  header .nav-menu {
+    flex: 0 0 auto;
+  }
+
+  header .nav-menu > ul {
+    margin-right: 0;
+  }
+
+  header .nav-menu[open] > ul {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    z-index: 45;
+    margin: 0;
+    padding: 0.35rem var(--pico-spacing) 0.75rem;
+    background: var(--pico-background-color);
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    box-shadow: var(--pico-box-shadow);
+  }
+
+  header .nav-menu[open] > ul > li {
+    width: 100%;
+    padding-inline: 0;
+  }
+
+  header .nav-menu[open] .nav-search {
+    flex-basis: auto;
+    padding-inline: 0;
   }
 
   .brand {
@@ -197,6 +311,30 @@ header nav label:has([role="switch"]) {
     min-height: 2.25rem;
     margin: 0;
     padding-block: 0.3rem;
+  }
+}
+
+@media (min-width: 768px) {
+  header .nav-menu {
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    align-items: center;
+    min-width: 0;
+  }
+
+  header .nav-menu > summary {
+    display: none;
+  }
+
+  /* Keep the inline nav usable if the desktop boot script has not run. */
+  header .nav-menu:not([open]) > ul {
+    display: flex;
+  }
+
+  header .nav-menu > ul {
+    flex: 1 1 auto;
+    justify-content: flex-end;
   }
 }
 
@@ -253,6 +391,15 @@ body > footer nav li:has(> a:not(:has(img))) {
 #search-results [role="listbox"] li.is-active a,
 #search-results [role="listbox"] a:hover {
   background: var(--pico-secondary-focus);
+}
+
+@media (max-width: 767.98px) {
+  #search-results {
+    left: 0;
+    right: 0;
+    width: auto;
+    z-index: 46;
+  }
 }
 
 /* Page intro (home, tag pages and the tag index). */
