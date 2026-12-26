@@ -145,7 +145,7 @@ test.describe("golden flows", () => {
     await useBuiltNavAssets(page);
     await page.goto("/");
 
-    const burger = page.getByLabel("Menu");
+    const burger = page.getByLabel("Menu", { exact: true });
     const about = headerNav(page).getByRole("link", { name: "About", exact: true });
     const search = page.getByRole("combobox", { name: "Search posts" });
 
@@ -154,6 +154,7 @@ test.describe("golden flows", () => {
     await expect(search).toBeHidden();
 
     await burger.click();
+    await expect(page.getByLabel("Close menu")).toBeVisible();
     await expect(about).toBeVisible();
     await expect(search).toBeVisible();
     await expect(
@@ -166,7 +167,7 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "About" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Menu")).toBeVisible();
+    await expect(page.getByLabel("Menu", { exact: true })).toBeVisible();
     await expect(about).toBeHidden();
   });
 
@@ -178,7 +179,7 @@ test.describe("golden flows", () => {
     await page.goto("/");
 
     const menu = page.locator("header details.nav-menu");
-    const burger = page.getByLabel("Menu");
+    const burger = page.getByLabel("Menu", { exact: true });
     const about = headerNav(page).getByRole("link", { name: "About", exact: true });
 
     await burger.click();
@@ -186,12 +187,30 @@ test.describe("golden flows", () => {
     await page.keyboard.press("Escape");
     await expect(about).toBeHidden();
     expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await expect(burger).toBeVisible();
 
     await burger.click();
     await expect(about).toBeVisible();
     await page.locator("main").click({ position: { x: 20, y: 400 } });
     await expect(about).toBeHidden();
     expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+  });
+
+  test("tabbing out of the phone menu closes it", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await useBuiltNavAssets(page);
+    await page.goto("/");
+
+    const menu = page.locator("header details.nav-menu");
+    const about = headerNav(page).getByRole("link", { name: "About", exact: true });
+
+    await page.getByLabel("Menu", { exact: true }).click();
+    await expect(page.getByLabel("Close menu")).toBeVisible();
+    await page.getByRole("combobox", { name: "Search posts" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(about).toBeHidden();
+    expect(await menu.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await expect(page.getByLabel("Menu", { exact: true })).toBeVisible();
   });
 
   test("Escape from phone search results leaves the burger menu open", async ({
@@ -202,7 +221,7 @@ test.describe("golden flows", () => {
     await page.goto("/");
 
     const menu = page.locator("header details.nav-menu");
-    const burger = page.getByLabel("Menu");
+    const burger = page.getByLabel("Menu", { exact: true });
     const search = page.getByRole("combobox", { name: "Search posts" });
 
     await burger.click();
@@ -242,7 +261,7 @@ test.describe("golden flows", () => {
     await page.setViewportSize({ width: 767, height: 812 });
     await page.goto("/");
 
-    const burger = page.getByLabel("Menu");
+    const burger = page.getByLabel("Menu", { exact: true });
     const about = headerNav(page).getByRole("link", { name: "About", exact: true });
     await expect(burger).toBeVisible();
     await expect(about).toBeHidden();
@@ -251,6 +270,34 @@ test.describe("golden flows", () => {
     await expect(burger).toBeHidden();
     await expect(about).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Search posts" })).toBeVisible();
+  });
+
+  test("desktop nav links stay available without JavaScript", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 1280, height: 720 },
+    });
+    const page = await context.newPage();
+    await useBuiltBaseCss(page);
+    await page.goto("/");
+
+    await expect(page.locator("header details.nav-menu > summary")).toBeHidden();
+    await expect(
+      headerNav(page).getByRole("link", { name: "About", exact: true }),
+    ).toBeVisible();
+    await expect(
+      headerNav(page).getByRole("link", { name: "Tags", exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("combobox", { name: "Search posts" }),
+    ).toBeVisible();
+    await expect(
+      headerNav(page).getByRole("switch", { name: "Dark mode" }),
+    ).toBeVisible();
+
+    await context.close();
   });
 
   test("browse tags, filter, then open a tagged post", async ({ page }) => {
