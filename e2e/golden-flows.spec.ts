@@ -225,6 +225,23 @@ test.describe("golden flows", () => {
     expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
   });
 
+  test("a post with one contents entry skips the outline", async ({ page }) => {
+    await page.goto("/normalize-text-py/");
+    await expect(
+      page.getByRole("navigation", { name: "Contents" }),
+    ).toHaveCount(0);
+    await expect(page.locator("main > article > aside")).toHaveCount(0);
+
+    await page.goto("/linux-remove-orphaned-files/");
+    await expect(
+      page.getByRole("navigation", { name: "Contents" }),
+    ).toBeVisible();
+    // Compact outlines stay closed, so count the entries in the markup.
+    await expect(
+      page.locator("main > article > aside nav[aria-label='Contents'] a"),
+    ).toHaveCount(2);
+  });
+
   test("a phone post hero keeps the preview image aspect ratio", async ({
     page,
   }) => {
@@ -276,6 +293,40 @@ test.describe("golden flows", () => {
     await page.locator("input[data-toggle-theme]").click();
     await firstPre.hover();
     await page.screenshot({ path: "/opt/cursor/artifacts/dark_mode_code_block.png" });
+  });
+
+  test("the 404 page keeps site chrome and links back to posts", async ({
+    page,
+  }) => {
+    await page.goto("/404.html");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Page not found" }),
+    ).toBeVisible();
+    await expect(
+      headerNav(page).getByRole("link", {
+        name: "My software engineering journey",
+      }),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex, follow",
+    );
+
+    const postsLink = page
+      .locator("main > article")
+      .getByRole("link", { name: "Posts", exact: true });
+    await expect(postsLink).toBeVisible();
+    await expect(
+      page.locator("main > article").getByRole("link", { name: "Tags", exact: true }),
+    ).toBeVisible();
+    await openLocalLink(page, postsLink);
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: "My software engineering journey",
+      }),
+    ).toBeVisible();
   });
 
   test("about page internal post link resolves properly without 404", async ({
@@ -471,6 +522,33 @@ test.describe("golden flows", () => {
     expect(hitHref).toBe(href);
     await page.goto(localPathFromHref(href!));
     await expect(postHeading(page)).toHaveText(title);
+  });
+
+  test("a text-only listing card keeps the title in the header", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const textCard = page.locator("section[aria-label='Posts'] article", {
+      has: page.getByRole("link", {
+        name: "Isolated Integration Tests with pytest-scenarios",
+      }),
+    });
+    await expect(textCard.locator("header h3 a")).toHaveText(
+      "Isolated Integration Tests with pytest-scenarios",
+    );
+    await expect(textCard.locator("figure")).toHaveCount(0);
+    await expect(textCard.locator(".post-meta")).toBeVisible();
+
+    const imageCard = page.locator("section[aria-label='Posts'] article", {
+      has: page.getByRole("link", {
+        name: "Three UI Experiences for Promptable Apps",
+      }),
+    });
+    await expect(imageCard.locator("figure img")).toBeVisible();
+    await expect(imageCard.locator("header h3 a")).toHaveText(
+      "Three UI Experiences for Promptable Apps",
+    );
   });
 
   test("listing cards cap the tags they show and count the rest", async ({
