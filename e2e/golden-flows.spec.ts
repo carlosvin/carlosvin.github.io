@@ -236,8 +236,9 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("navigation", { name: "Contents" }),
     ).toBeVisible();
+    // Compact outlines stay closed, so count the entries in the markup.
     await expect(
-      page.getByRole("navigation", { name: "Contents" }).getByRole("link"),
+      page.locator("main > article > aside nav[aria-label='Contents'] a"),
     ).toHaveCount(2);
   });
 
