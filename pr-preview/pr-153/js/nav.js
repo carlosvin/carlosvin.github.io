@@ -44,6 +44,7 @@
       link.addEventListener("click", closeIfMobile);
     });
 
+    // Capture so this runs before search.js hides the results on Escape.
     document.addEventListener("keydown", function (e) {
       if (e.key !== "Escape" || isDesktop() || !menu.open) {
         return;
@@ -56,7 +57,7 @@
       if (summary) {
         summary.focus();
       }
-    });
+    }, true);
 
     document.addEventListener("click", function (e) {
       if (isDesktop() || !menu.open) {
