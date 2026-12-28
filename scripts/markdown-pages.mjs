@@ -264,6 +264,7 @@ function collectPages() {
       slug,
       title: parsed.data.title || slug,
       date: yamlDate(parsed.data.date),
+      sortDate: parsed.data.date ? String(parsed.data.date) : "",
       updated: yamlDate(parsed.data.updated),
       description: parsed.data.description || "",
       tags: parsed.data.taxonomies?.tags ?? [],
@@ -281,7 +282,9 @@ function collectPages() {
 function listedPosts(pages) {
   return pages
     .filter((page) => page.slug !== "about" && page.date && !page.unlisted)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title)));
+    .sort((a, b) =>
+      a.sortDate < b.sortDate ? 1 : a.sortDate > b.sortDate ? -1 : a.title.localeCompare(b.title),
+    );
 }
 
 function writeHome(config, posts, baseUrl) {

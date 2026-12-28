@@ -1025,6 +1025,23 @@ test.describe("golden flows", () => {
       expect(body).not.toContain("](@/");
     }
 
+    const homeMarkdown = await (await request.get("/index.md")).text();
+    const llms = await (await request.get("/llms.txt")).text();
+    const sameDayPosts = [
+      "[Text Normalization in Python]",
+      "[Remove HTML Tags]",
+      "[Remove orphaned packages (Linux)]",
+    ];
+    for (const listing of [homeMarkdown, llms]) {
+      const positions = sameDayPosts.map((title) => listing.indexOf(title));
+      expect(positions.every((index) => index >= 0)).toBe(true);
+      expect(positions[0]).toBeLessThan(positions[1]);
+      expect(positions[1]).toBeLessThan(positions[2]);
+    }
+    expect(await (await request.get("/normalize-text-py/index.md")).text()).toContain(
+      "- Published: 2012-10-02",
+    );
+
     await page.goto("/cpp-mutex/");
     await expect(
       page.locator('link[rel="alternate"][type="text/markdown"]'),
