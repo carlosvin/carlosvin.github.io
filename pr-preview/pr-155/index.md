@@ -33,6 +33,6 @@
 - [C++ Struct memory alignment](https://carlosvin.github.io/pr-preview/pr-155/cpp-pragma-pack/index.md): Understanding pragma pack preprocessor directive and how it affects to memory alignment
 - [Git Proxy Configuration](https://carlosvin.github.io/pr-preview/pr-155/git-proxy-config/index.md): Quick guide to configure Git to work through HTTP/HTTPS proxies
 - [Replace punctuation symbols in Python](https://carlosvin.github.io/pr-preview/pr-155/remove-replace-punctuation-py/index.md): An example of how to remove or replace punctuation symbols of a Python string
+- [Text Normalization in Python](https://carlosvin.github.io/pr-preview/pr-155/normalize-text-py/index.md): Avoiding problems with texts containing non-ASCII characters
 - [Remove HTML Tags](https://carlosvin.github.io/pr-preview/pr-155/delete-html-tags-py-django/index.md): How to remove HTML tags using Python or even easier, using Django
 - [Remove orphaned packages (Linux)](https://carlosvin.github.io/pr-preview/pr-155/linux-remove-orphaned-files/index.md): How to remove unused packages in Linux
-- [Text Normalization in Python](https://carlosvin.github.io/pr-preview/pr-155/normalize-text-py/index.md): Avoiding problems with texts containing non-ASCII characters
