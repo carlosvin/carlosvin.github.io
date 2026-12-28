@@ -689,9 +689,9 @@ test.describe("golden flows", () => {
     await page.goto("/");
 
     await expect(
-      headerNav(page).getByRole("link", { name: "LLM", exact: true }),
+      headerNav(page).getByRole("link", { name: "llms.txt", exact: true }),
     ).toHaveCount(0);
-    const llmLink = page.locator("footer").getByRole("link", { name: "LLM", exact: true });
+    const llmLink = page.locator("footer").getByRole("link", { name: "llms.txt", exact: true });
     await expect(llmLink).toHaveAttribute("href", /llms\.txt$/);
 
     const response = await page.goto("/llms.txt");
@@ -826,6 +826,9 @@ test.describe("golden flows", () => {
     await expect(describedByLink).toHaveAttribute("href", /llms\.txt$/);
     await expect(describedByLink).toHaveAttribute("type", "text/plain");
 
+    const markdownLink = page.locator('link[rel="alternate"][type="text/markdown"]');
+    await expect(markdownLink).toHaveAttribute("href", /\/index\.md$/);
+
     const githubLink = page.locator('footer a[href="https://github.com/carlosvin"]');
     await expect(githubLink).toHaveAttribute("rel", /me/);
 
@@ -871,8 +874,10 @@ test.describe("golden flows", () => {
       "[Building AI-Promptable Full-Stack Apps with TanStack Start]",
     );
     expect(body).toContain("## Tags");
-    expect(body).toContain("[react](https://carlosvin.github.io/tags/react/)");
-    expect(body).not.toContain("[About]");
+    expect(body).toContain("[react](https://carlosvin.github.io/tags/react/index.md)");
+    expect(body).toContain("[About](https://carlosvin.github.io/about/index.md)");
+    expect(body).toContain("## Feeds and indexes");
+    expect(body).not.toContain("## Optional");
   });
 
   test("llms-full.txt includes expanded post catalog metadata", async ({
@@ -889,7 +894,70 @@ test.describe("golden flows", () => {
       "Building AI-Promptable Full-Stack Apps with TanStack Start",
     );
     expect(body).toContain("**Tags**:");
+    expect(body).toContain(
+      "**URL**: https://carlosvin.github.io/three-ui-skills-promptable-apps/index.md",
+    );
     expect(body).toContain("## Machine-Readable Sitemap & Feeds");
+  });
+
+  test("markdown copies of public pages resolve internal links", async ({
+    page,
+    request,
+  }) => {
+    const pages = [
+      {
+        path: "/index.md",
+        title: "# My software engineering journey",
+        snippet: "/three-ui-skills-promptable-apps/index.md",
+      },
+      {
+        path: "/about/index.md",
+        title: "# About",
+        snippet: "https://carlosvin.github.io/choosing-modern-cpp-stack/",
+      },
+      {
+        path: "/cpp-mutex/index.md",
+        title: "# Mutex C++",
+        snippet: "- HTML: https://carlosvin.github.io/cpp-mutex/",
+      },
+      {
+        path: "/tags/index.md",
+        title: "# All Tags",
+        snippet: "/tags/react/index.md",
+      },
+      {
+        path: "/tags/react/index.md",
+        title: "# Posts tagged with 'react'",
+        snippet: "/building-ai-promptable-fullstack-apps/index.md",
+      },
+      {
+        path: "/three-ui-skills-promptable-apps/index.md",
+        title: "# Three UI Experiences for Promptable Apps",
+        snippet:
+          "https://carlosvin.github.io/three-ui-skills-promptable-apps/shells.svg",
+      },
+    ];
+
+    for (const entry of pages) {
+      const response = await request.get(entry.path);
+      expect(response.ok(), entry.path).toBe(true);
+      const body = await response.text();
+      expect(body).toContain(entry.title);
+      expect(body).toContain(entry.snippet);
+      expect(body).not.toContain("](@/");
+    }
+
+    await page.goto("/cpp-mutex/");
+    await expect(
+      page.locator('link[rel="alternate"][type="text/markdown"]'),
+    ).toHaveAttribute("href", /\/cpp-mutex\/index\.md$/);
+    const markdown = page.locator("main > article").getByRole("link", {
+      name: "Markdown",
+      exact: true,
+    });
+    await expect(markdown).toHaveAttribute("href", /\/cpp-mutex\/index\.md$/);
+    await page.goto(localPathFromHref((await markdown.getAttribute("href"))!));
+    await expect(page.locator("body")).toContainText("# Mutex C++");
   });
 
   test("manifest and theme meta tags are valid and accessible", async ({

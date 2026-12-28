@@ -1,20 +1,25 @@
 {% include "partials/llms-header.txt" -%}
 {% set section = get_section(path="_index.md") -%}
 
+## Pages
+
+- [About]({{ get_url(path="about/index.md", trailing_slash=false) }}): A little bit about this blog, who I am and what I do.
+
 ## Posts
 {% for post in section.pages | sort(attribute="date") | reverse -%}
 {% if post.date and not post.extra.unlisted | default(value=false) %}
-- [{{ post.title }}]({{ post.permalink }}): {{ post.description | default(value=post.summary) }}
+- [{{ post.title }}]({{ post.permalink }}index.md): {{ post.description | default(value=post.summary) }}
 {% endif -%}
 {% endfor %}
 
 ## Tags
 {% set tags_taxonomy = get_taxonomy(kind="tags") -%}
 {% for term in tags_taxonomy.items | sort(attribute="name") -%}
-- [{{ term.name }}]({{ get_taxonomy_url(kind="tags", name=term.name) }}): {{ term.pages | length }} post{% if term.pages | length != 1 %}s{% endif %}.
+- [{{ term.name }}]({{ get_taxonomy_url(kind="tags", name=term.name) }}index.md): {{ term.pages | length }} post{% if term.pages | length != 1 %}s{% endif %}.
 {% endfor %}
 
-## Optional
+## Feeds and indexes
 
 - [Full LLM digest]({{ get_url(path="llms-full.txt", trailing_slash=false) }}): Expanded post metadata and author context.
 - [Sitemap]({{ get_url(path="sitemap.xml", trailing_slash=false) }}): Machine-readable URL index.
+- [Home]({{ get_url(path="index.md", trailing_slash=false) }}): Markdown post list for this site.

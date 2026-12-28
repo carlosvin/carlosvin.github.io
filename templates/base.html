@@ -28,9 +28,19 @@
   {%- if page is defined %}
   {%- set og_url = page.permalink %}
   {%- set og_image = <preview_url config={config} page_path={page.path} page_preview_image={page.extra.preview_image | default(value='')} /> %}
+  {%- set markdown_url = page.permalink ~ "index.md" %}
+  {%- elif term is defined %}
+  {%- set og_url = current_url | default(value=config.base_url) %}
+  {%- set og_image = <preview_url config={config} /> %}
+  {%- set markdown_url = get_taxonomy_url(kind="tags", name=term.name) ~ "index.md" %}
+  {%- elif taxonomy is defined %}
+  {%- set og_url = current_url | default(value=config.base_url) %}
+  {%- set og_image = <preview_url config={config} /> %}
+  {%- set markdown_url = get_url(path="tags/index.md", trailing_slash=false) %}
   {%- else %}
   {%- set og_url = current_url | default(value=config.base_url) %}
   {%- set og_image = <preview_url config={config} /> %}
+  {%- set markdown_url = get_url(path="index.md", trailing_slash=false) %}
   {%- endif %}
 
   <meta charset="utf-8">
@@ -54,6 +64,7 @@
   {% endblock %}
   <link rel="author" href="{{ get_url(path='about') }}">
   <link rel="describedby" type="text/plain" href="{{ get_url(path='llms.txt', trailing_slash=false) }}">
+  <link rel="alternate" type="text/markdown" href="{{ markdown_url }}">
 
   {% block og %}{% include "partials/og.html" %}{% endblock %}
   {% block jsonld %}{% include "partials/json-ld.html" %}{% endblock %}
