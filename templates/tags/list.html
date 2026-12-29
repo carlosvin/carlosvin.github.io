@@ -8,7 +8,34 @@
             <p>Browse {{ terms | length }} tags to find posts on a topic.</p>
         </hgroup>
     </header>
-    {% set tags = terms %}
-    {% include "partials/post-tags.html" %}
+    <nav aria-label="Tags">
+      <ul>
+        {% for term in terms %}
+        {% if term.pages | length > 1 %}
+        <li>
+          <a href="{{ get_taxonomy_url(kind='tags', name=term.name) }}" title="All the posts in {{ term.name }}">
+            {{ term.name }}
+            <small>({{ term.pages | length }})</small>
+          </a>
+        </li>
+        {% endif %}
+        {% endfor %}
+      </ul>
+      <details>
+        <summary>Tags used on one post</summary>
+        <ul>
+          {% for term in terms %}
+          {% if term.pages | length == 1 %}
+          <li>
+            <a href="{{ get_taxonomy_url(kind='tags', name=term.name) }}" title="All the posts in {{ term.name }}">
+              {{ term.name }}
+              <small>({{ term.pages | length }})</small>
+            </a>
+          </li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+      </details>
+    </nav>
 </article>
 {% endblock content %}

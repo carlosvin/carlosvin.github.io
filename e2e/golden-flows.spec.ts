@@ -306,7 +306,7 @@ test.describe("golden flows", () => {
       page.getByRole("heading", { level: 1, name: "All Tags" }),
     ).toBeVisible();
 
-    const tagLink = page.locator("nav[aria-label='Tags'] a").first();
+    const tagLink = page.locator("nav[aria-label='Tags'] > ul a").first();
     await expect(tagLink).toBeVisible();
     await tagLink.click();
 
@@ -565,6 +565,49 @@ test.describe("golden flows", () => {
     expect(hrefs.some((href) => href.endsWith("/tags/cpp/"))).toBe(true);
   });
 
+  test("the tag index lists multi-post topics before single-post tags", async ({
+    page,
+  }) => {
+    await page.goto("/tags/");
+
+    const featured = page.locator("nav[aria-label='Tags'] > ul a");
+    const details = page.locator("nav[aria-label='Tags'] details");
+    const singles = details.locator("a");
+
+    await expect(featured.first()).toBeVisible();
+    expect(await featured.count()).toBeGreaterThan(0);
+    await expect(details).toBeVisible();
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(
+      false,
+    );
+    await expect(singles.first()).toBeHidden();
+
+    const featuredCounts = await featured.evaluateAll((links) =>
+      links.map((a) => {
+        const match = (a.textContent ?? "").match(/\((\d+)\)\s*$/);
+        return match ? Number(match[1]) : 0;
+      }),
+    );
+    expect(featuredCounts.every((count) => count > 1)).toBe(true);
+
+    await details.locator("summary").click();
+    await expect(singles.first()).toBeVisible();
+    const singleCounts = await singles.evaluateAll((links) =>
+      links.map((a) => {
+        const match = (a.textContent ?? "").match(/\((\d+)\)\s*$/);
+        return match ? Number(match[1]) : 0;
+      }),
+    );
+    expect(singleCounts.length).toBeGreaterThan(0);
+    expect(singleCounts.every((count) => count === 1)).toBe(true);
+
+    const featuredBox = await featured.first().boundingBox();
+    const detailsBox = await details.boundingBox();
+    expect(featuredBox).toBeTruthy();
+    expect(detailsBox).toBeTruthy();
+    expect(featuredBox!.y).toBeLessThan(detailsBox!.y);
+  });
+
   test("twitter card type matches whether the post has a preview image", async ({
     page,
   }) => {
@@ -637,6 +680,10 @@ test.describe("golden flows", () => {
   test("tag pills meet the WCAG 2.2 minimum target size", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/tags/");
+
+    const details = page.locator("nav[aria-label='Tags'] details");
+    await details.locator("summary").click();
+    await expect(details.locator("a").first()).toBeVisible();
 
     const heights = await page
       .locator("nav[aria-label='Tags'] a")
