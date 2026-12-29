@@ -150,6 +150,8 @@ async function renderAll() {
       writeFileSync(input, `${diagram.source}\n`, "utf8");
       renderOne(mmdc, puppeteerConfig, input, diagram, "light");
       renderOne(mmdc, puppeteerConfig, input, diagram, "dark");
+      pinSvgSize(join(STATIC_MERMAID_DIR, `${diagram.hash}-light.svg`));
+      pinSvgSize(join(STATIC_MERMAID_DIR, `${diagram.hash}-dark.svg`));
     }
   } finally {
     rmSync(workDir, { recursive: true, force: true });
@@ -178,6 +180,33 @@ function mermaidConfig(variant) {
     themeVariables:
       variant === "dark" ? DARK_THEME_VARIABLES : LIGHT_THEME_VARIABLES,
   };
+}
+
+// mermaid-cli writes width="100%", so an <img> treats the SVG as as wide as
+// its column. HTML edge labels then stay at CSS pixels while the rest of the
+// drawing scales up. Pin the root size to the viewBox so the image keeps the
+// rendered proportions; CSS max-width: 100% still shrinks it on small screens.
+function pinSvgSize(svgPath) {
+  const svg = readFileSync(svgPath, "utf8");
+  const viewBox = svg.match(/viewBox="([^"]+)"/);
+  if (!viewBox) {
+    console.error(`mermaid: missing viewBox in ${svgPath}`);
+    process.exit(1);
+  }
+  const parts = viewBox[1].trim().split(/\s+/).map(Number);
+  const width = parts[2];
+  const height = parts[3];
+  if (!(width > 0) || !(height > 0)) {
+    console.error(`mermaid: invalid viewBox in ${svgPath}`);
+    process.exit(1);
+  }
+  const pinned = svg.replace(/<svg\b([^>]*)>/, (full, attrs) => {
+    const withoutSize = attrs
+      .replace(/\swidth="[^"]*"/, "")
+      .replace(/\sheight="[^"]*"/, "");
+    return `<svg${withoutSize} width="${width}" height="${height}">`;
+  });
+  writeFileSync(svgPath, pinned, "utf8");
 }
 
 function renderOne(mmdc, puppeteerConfig, input, diagram, variant) {

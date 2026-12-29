@@ -58,19 +58,19 @@ The core principle is simple: **every external service is accessed through an in
 flowchart TB
     accTitle: Runtime architecture: the UI layer and AI tool definitions both route through createServerFn server functions; client tools can call the UI layer directly; only the server layer talks to the repository interface.
     accDescr: Runtime architecture: the UI layer and AI tool definitions both route through createServerFn server functions; client tools can call the UI layer directly; only the server layer talks to the repository interface.
-    subgraph layers[" "]
-        direction TB
-        ui["UI Layer<br/>React Components"]
-        api["API / Server Layer<br/>createServerFn Server Functions"]
-        repo["Repository Layer<br/>ReadRepository + WritableRepository"]
-        ui --> api
-        api --> repo
-    end
-    subgraph assistant[" "]
+    subgraph assistant["Assistant"]
         direction TB
         ai["AI Assistant"]
-        tools["AI Tool Definitions<br/>toolDefinition + inputSchema"]
+        tools["Tool definitions<br/>toolDefinition"]
         ai --> tools
+    end
+    subgraph runtime["App runtime"]
+        direction TB
+        ui["UI Layer<br/>React"]
+        api["Server functions<br/>createServerFn"]
+        repo["Repository<br/>Read + Write"]
+        ui --> api
+        api --> repo
     end
     ai -.->|client tools| ui
     tools -.->|server tools| api
