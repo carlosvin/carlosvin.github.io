@@ -1111,6 +1111,7 @@ test.describe("golden flows", () => {
   test("a migrated post shows the diagram image and not raw Mermaid source", async ({
     page,
   }) => {
+    await useBuiltBaseCss(page);
     await page.goto("/reverse-proxy-multidomain-docker/");
 
     const article = page.locator("main > article");
@@ -1140,5 +1141,25 @@ test.describe("golden flows", () => {
       .toBe(true);
     await expect(article).not.toContainText("accTitle:");
     await expect(article).not.toContainText("flowchart TB");
+
+    const src = await light.getAttribute("src");
+    expect(src).toBeTruthy();
+    const svg = await page.request.get(src!);
+    expect(svg.ok()).toBe(true);
+    const svgText = await svg.text();
+    const viewBox = svgText.match(/viewBox="([^"]+)"/)?.[1]?.trim().split(/\s+/);
+    const intrinsicWidth = Number(viewBox?.[2]);
+    expect(intrinsicWidth).toBeGreaterThan(0);
+    expect(svgText).toMatch(new RegExp(`<svg[^>]*\\swidth="${intrinsicWidth}"`));
+    const rendered = await light.evaluate((img: HTMLImageElement) => {
+      const section = img.closest("section");
+      return {
+        width: img.getBoundingClientRect().width,
+        column: section?.getBoundingClientRect().width ?? 0,
+      };
+    });
+    expect(rendered.width).toBeLessThanOrEqual(
+      Math.min(intrinsicWidth, rendered.column) + 2,
+    );
   });
 });
