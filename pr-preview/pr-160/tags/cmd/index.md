@@ -1,0 +1,6 @@
+# Posts tagged with 'cmd'
+
+- HTML: https://carlosvin.github.io/pr-preview/pr-160/tags/cmd/
+- 1 post
+
+- [Easily creating a golang command line tool](https://carlosvin.github.io/pr-preview/pr-160/create-cmd-tool-golang/index.md): Let's see how to easily and quickly create a command line tool in golang
