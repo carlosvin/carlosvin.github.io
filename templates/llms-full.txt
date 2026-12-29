@@ -7,7 +7,7 @@
 - **Specializations**: {{ config.extra.author_knows_about | join(sep=", ") }}
 - **Profiles**:
   - Personal Site: {{ config.base_url }}
-  - About: {{ get_url(path="about") }}
+  - About: {{ get_url(path="about/index.md", trailing_slash=false) }}
 {%- for link in config.extra.social_links %}
 {%- if link.url %}
   - {{ link.name }}: {{ link.url }}
@@ -24,7 +24,7 @@
 {% if post.date and not post.extra.unlisted | default(value=false) -%}
 {% set_global post_index = post_index + 1 -%}
 ### {{ post_index }}. {{ post.title }}
-- **URL**: {{ post.permalink }}
+- **URL**: {{ post.permalink }}index.md
 - **Published**: {{ post.date | date(format="%Y-%m-%d") }}{% if post.updated and post.updated != post.date %} (updated {{ post.updated | date(format="%Y-%m-%d") }}){% endif %}
 - **Summary**: {{ post.description | default(value=post.summary) }}
 {%- if post.taxonomies.tags %}
@@ -40,7 +40,7 @@
 ## Tag Index
 {% set tags_taxonomy = get_taxonomy(kind="tags") -%}
 {% for term in tags_taxonomy.items | sort(attribute="name") -%}
-- **{{ term.name }}** ({{ term.pages | length }} post{% if term.pages | length != 1 %}s{% endif %}): {{ get_taxonomy_url(kind="tags", name=term.name) }}
+- **{{ term.name }}** ({{ term.pages | length }} post{% if term.pages | length != 1 %}s{% endif %}): {{ get_taxonomy_url(kind="tags", name=term.name) }}index.md
 {% endfor %}
 
 ---

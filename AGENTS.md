@@ -9,6 +9,7 @@ Zola + Pico CSS v2 classless lime (`templates/base.html`). Prefer semantic HTML 
 - **CSS:** Pico classless first, then `static/css/base.css` for gaps Pico does not cover (card wrap, search dropdown, icon filters, Mermaid light/dark figures).
 - **Search:** Zola elasticlunr (`config.toml`) plus `static/js/search.js`. Do not replace it.
 - **Diagrams:** Build-time Mermaid (`scripts/mermaid.mjs` via `scripts/build-site.sh`). Markdown fences stay the source of truth. Include `accTitle` / `accDescr` from the diagram alt text.
+- **Markdown pages:** After Zola, `scripts/markdown-pages.mjs` writes `/index.md`, `/about/index.md`, `/<slug>/index.md`, `/tags/index.md`, and `/tags/<tag>/index.md`. HTML pages advertise them with `rel="alternate" type="text/markdown"` and point at `/llms.txt` with `rel="describedby"`.
 - **Config / pin:** `config.toml` (tags, feeds, sitemap, highlighting). Keep the Zola version in `.github/workflows/main.yml` and `.cursor/install.sh` in sync.
 
 ## Prefer the stack
@@ -19,6 +20,7 @@ Zola + Pico CSS v2 classless lime (`templates/base.html`). Prefer semantic HTML 
 - Posts: `title`, `date`, `description`; optional `taxonomies.tags` and `extra.preview_image`. Hide from the home list with `extra.unlisted`. Use `page.description` (fallback `page.summary`) and Zola `reading_time`. Show `word_count` on the article page, not listing cards.
 - Code highlighting: `config.toml` `[markdown.highlighting]`. No client-side highlighter.
 - Diagrams: a fenced `mermaid` block. The build writes hashed SVGs under `static/mermaid/` (gitignored) and replaces highlighted Mermaid code blocks with `<figure class="mermaid-diagram">`. Light and dark images follow `data-theme`.
+- Agent consumption: keep `llms.txt` links pointed at the Markdown copies of pages. Do not add those `.md` URLs to the sitemap.
 
 ## Do not
 
