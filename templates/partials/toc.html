@@ -14,7 +14,9 @@
 {% set toc_compact = toc_heading_count <= 6 %}
 <aside{% if toc_compact %} class="toc-compact"{% endif %}>
   <nav aria-label="Contents">
-    <details{% if not toc_compact %} open{% endif %}>
+    {# Long outlines start closed so a phone does not open the full list
+       before the article. Desktop opens them into the sticky left column. #}
+    <details>
       <summary>Contents</summary>
       <ul>
         {% for h1 in page.toc %}
@@ -35,5 +37,17 @@
     </details>
   </nav>
 </aside>
+{% if not toc_compact %}
+<script>
+  (function () {
+    try {
+      var outline = document.querySelector("main > article > aside:not(.toc-compact) details");
+      if (outline && window.matchMedia("(min-width: 1024px)").matches) {
+        outline.open = true;
+      }
+    } catch (e) { }
+  })();
+</script>
+{% endif %}
 {% endif %}
 {% endif %}

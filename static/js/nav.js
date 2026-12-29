@@ -101,9 +101,36 @@
     });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initNavMenu);
-  } else {
+  function initLongTocOutline() {
+    var outline = document.querySelector("main > article > aside:not(.toc-compact) details");
+    if (!outline) {
+      return;
+    }
+
+    // Match the sticky left-column breakpoint in base.css.
+    var outlineQuery = window.matchMedia("(min-width: 1024px)");
+
+    function syncOutline() {
+      outline.open = outlineQuery.matches;
+    }
+
+    syncOutline();
+
+    if (typeof outlineQuery.addEventListener === "function") {
+      outlineQuery.addEventListener("change", syncOutline);
+    } else if (typeof outlineQuery.addListener === "function") {
+      outlineQuery.addListener(syncOutline);
+    }
+  }
+
+  function init() {
     initNavMenu();
+    initLongTocOutline();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 })();

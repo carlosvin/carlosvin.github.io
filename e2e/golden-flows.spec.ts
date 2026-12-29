@@ -350,13 +350,20 @@ test.describe("golden flows", () => {
   test("post table of contents sits beside the article, not over it", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await useBuiltNavAssets(page);
     await page.goto("/pytest-scenarios-isolated-integration-tests/");
 
+    const details = page.locator("main > article > aside details");
     const toc = page.getByRole("navigation", { name: "Contents" });
     const body = page.locator("main > article > section");
     await expect(toc).toBeVisible();
     await expect(body).toBeVisible();
     await expect(body).toContainText("The Problem");
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(
+      true,
+    );
+    await expect(toc.getByRole("link").first()).toBeVisible();
 
     const tocBox = await toc.boundingBox();
     const bodyBox = await body.boundingBox();
@@ -365,6 +372,39 @@ test.describe("golden flows", () => {
     // Desktop: outline is a left column; it must not cover the post text.
     expect(tocBox!.x + tocBox!.width).toBeLessThanOrEqual(bodyBox!.x + 2);
     expect(tocBox!.y).toBeLessThan(bodyBox!.y + bodyBox!.height);
+  });
+
+  test("a long phone outline starts closed above the article", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await useBuiltNavAssets(page);
+    await page.goto("/three-ui-skills-promptable-apps/");
+
+    const aside = page.locator("main > article > aside");
+    const details = aside.locator("details");
+    const toc = page.getByRole("navigation", { name: "Contents" });
+    const body = page.locator("main > article > section");
+
+    await expect(aside).toBeVisible();
+    await expect(aside).not.toHaveClass(/toc-compact/);
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(
+      false,
+    );
+    await expect(toc.getByRole("link").first()).toBeHidden();
+    await expect(body).toBeVisible();
+
+    const tocBox = await toc.boundingBox();
+    const bodyBox = await body.boundingBox();
+    expect(tocBox).toBeTruthy();
+    expect(bodyBox).toBeTruthy();
+    expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
+
+    await details.locator("summary").click();
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(
+      true,
+    );
+    await expect(toc.getByRole("link").first()).toBeVisible();
   });
 
   test("a short post keeps Contents closed and skips the desktop outline column", async ({
@@ -383,6 +423,7 @@ test.describe("golden flows", () => {
 
     const toc = page.getByRole("navigation", { name: "Contents" });
     const body = page.locator("main > article > section");
+    const article = page.locator("main > article");
     await expect(toc.getByRole("link").first()).toBeHidden();
 
     const columns = await page
@@ -392,10 +433,14 @@ test.describe("golden flows", () => {
 
     const tocBox = await toc.boundingBox();
     const bodyBox = await body.boundingBox();
+    const articleBox = await article.boundingBox();
     expect(tocBox).toBeTruthy();
     expect(bodyBox).toBeTruthy();
+    expect(articleBox).toBeTruthy();
     // Compact outline stays in the article flow, above the body.
     expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
+    // Closed compact bar hugs Contents instead of spanning the article card.
+    expect(tocBox!.width).toBeLessThan(articleBox!.width * 0.6);
   });
 
   test("a post with one contents entry skips the outline", async ({ page }) => {
@@ -780,10 +825,13 @@ test.describe("golden flows", () => {
   test("the contents outline follows the heading being read", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await useBuiltNavAssets(page);
     await page.goto("/pytest-scenarios-isolated-integration-tests/");
 
     const outline = page.getByRole("navigation", { name: "Contents" });
     await expect(outline).toBeVisible();
+    await expect(outline.getByRole("link").first()).toBeVisible();
 
     for (const section of ["The Problem", "Installation", "Learn More"]) {
       await page.evaluate((name) => {
