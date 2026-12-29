@@ -1122,11 +1122,7 @@ test.describe("golden flows", () => {
     );
 
     const diagrams = article.locator("figure.mermaid-diagram");
-    if ((await diagrams.count()) === 0) {
-      // Migration lives on a separate PR; original topology images remain here.
-      await expect(article.locator('img[src*="ip.png"]')).toBeVisible();
-      return;
-    }
+    await expect(diagrams).toHaveCount(3);
 
     const light = diagrams.first().locator("img.mermaid-diagram-light");
     await expect(light).toBeVisible();
