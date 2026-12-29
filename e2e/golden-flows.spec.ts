@@ -57,7 +57,7 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "My software engineering journey",
+        name: "Posts",
       }),
     ).toBeVisible();
     await expect(
@@ -497,7 +497,7 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "My software engineering journey",
+        name: "Posts",
       }),
     ).toBeVisible();
   });
