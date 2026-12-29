@@ -1,0 +1,7 @@
+# Posts tagged with 'rest'
+
+- HTML: https://carlosvin.github.io/pr-preview/pr-159/tags/rest/
+- 2 posts
+
+- [Golang over Java for REST services](https://carlosvin.github.io/pr-preview/pr-159/rest-service-go-vs-java/index.md): Why I'd pick Golang over Java to create any new distributed system. I am going to compare a REST service implementation in Java vs the implementation in Golang
+- [REST URLs](https://carlosvin.github.io/pr-preview/pr-159/rest-urls/index.md): Design REST API: URLs
