@@ -87,6 +87,30 @@
     });
   }
 
+  // Long outlines start open in the HTML so a no-JS desktop reader still
+  // sees the sticky column. On stacked layouts the same list would push
+  // the article down, so close it until the reader asks for it.
+  function initTocDisclosure() {
+    var details = document.querySelector("main > article > aside:not(.toc-compact) details");
+    if (!details) {
+      return;
+    }
+
+    var desktopQuery = window.matchMedia("(min-width: 1024px)");
+
+    function syncOutline() {
+      details.open = desktopQuery.matches;
+    }
+
+    syncOutline();
+
+    if (typeof desktopQuery.addEventListener === "function") {
+      desktopQuery.addEventListener("change", syncOutline);
+    } else if (typeof desktopQuery.addListener === "function") {
+      desktopQuery.addListener(syncOutline);
+    }
+  }
+
   // Marks the outline entry for the section the reader is currently in.
   function initTocHighlight() {
     var sections = [];
@@ -157,11 +181,13 @@
     document.addEventListener("DOMContentLoaded", function () {
       applyThemeExtras(currentTheme());
       initCodeCopy();
+      initTocDisclosure();
       initTocHighlight();
     });
   } else {
     applyThemeExtras(currentTheme());
     initCodeCopy();
+    initTocDisclosure();
     initTocHighlight();
   }
 })();

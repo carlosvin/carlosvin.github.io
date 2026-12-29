@@ -57,7 +57,7 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "My software engineering journey",
+        name: "Posts",
       }),
     ).toBeVisible();
     await expect(
@@ -396,6 +396,8 @@ test.describe("golden flows", () => {
     expect(bodyBox).toBeTruthy();
     // Compact outline stays in the article flow, above the body.
     expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
+    // The closed bar should not stretch across the article card.
+    expect(tocBox!.width).toBeLessThan(bodyBox!.width * 0.7);
   });
 
   test("a post with one contents entry skips the outline", async ({ page }) => {
@@ -497,7 +499,7 @@ test.describe("golden flows", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "My software engineering journey",
+        name: "Posts",
       }),
     ).toBeVisible();
   });
@@ -638,6 +640,11 @@ test.describe("golden flows", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/tags/");
 
+    const once = page.locator("nav[aria-label='Tags'] details");
+    if ((await once.count()) > 0) {
+      await once.locator("summary").click();
+    }
+
     const heights = await page
       .locator("nav[aria-label='Tags'] a")
       .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
@@ -695,6 +702,104 @@ test.describe("golden flows", () => {
     expect(hitHref).toBe(href);
     await page.goto(localPathFromHref(href!));
     await expect(postHeading(page)).toHaveText(title);
+  });
+
+  test("the phone brand stays on one line beside the burger", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await useBuiltBaseCss(page);
+    await page.goto("/");
+
+    const brand = page.locator("header a.brand span");
+    await expect(brand).toBeVisible();
+    await expect(brand).toHaveText("My software engineering journey");
+    const brandFit = await brand.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const lineHeight = Number.parseFloat(style.lineHeight);
+      return {
+        lines: el.getBoundingClientRect().height / lineHeight,
+        clipped: el.scrollWidth > el.clientWidth + 1,
+      };
+    });
+    expect(brandFit.lines).toBeLessThan(1.4);
+    expect(brandFit.clipped).toBe(false);
+    await expect(page.getByLabel("Menu", { exact: true })).toBeVisible();
+  });
+
+  test("a long phone outline starts closed", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await useBuiltNavAssets(page);
+    await page.goto("/three-ui-skills-promptable-apps/");
+
+    const details = page.locator("main > article > aside:not(.toc-compact) details");
+    await expect(details).toBeVisible();
+    expect(await details.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await expect(page.getByRole("navigation", { name: "Contents" }).getByRole("link").first()).toBeHidden();
+
+    const toc = page.getByRole("navigation", { name: "Contents" });
+    const body = page.locator("main > article > section");
+    const tocBox = await toc.boundingBox();
+    const bodyBox = await body.boundingBox();
+    expect(tocBox).toBeTruthy();
+    expect(bodyBox).toBeTruthy();
+    expect(tocBox!.y + tocBox!.height).toBeLessThanOrEqual(bodyBox!.y + 2);
+  });
+
+  test("the tag index lists multi-post tags before single-post tags", async ({
+    page,
+  }) => {
+    await page.goto("/tags/");
+
+    const tags = page.locator("main > article > nav[aria-label='Tags']");
+    const frequent = tags.locator(":scope > ul a");
+    await expect(frequent.first()).toBeVisible();
+    const frequentCounts = await frequent.evaluateAll((links) =>
+      links.map((link) => {
+        const match = (link.textContent ?? "").match(/\((\d+)\)/);
+        return match ? Number(match[1]) : 0;
+      }),
+    );
+    expect(frequentCounts.length).toBeGreaterThan(0);
+    expect(Math.min(...frequentCounts)).toBeGreaterThan(1);
+
+    const once = tags.locator("details");
+    await expect(once).toBeVisible();
+    expect(await once.evaluate((el: HTMLDetailsElement) => el.open)).toBe(false);
+    await expect(once.locator("a").first()).toBeHidden();
+    await once.locator("summary").click();
+    await expect(once.locator("a").first()).toBeVisible();
+    const onceCounts = await once.locator("a").evaluateAll((links) =>
+      links.map((link) => {
+        const match = (link.textContent ?? "").match(/\((\d+)\)/);
+        return match ? Number(match[1]) : 0;
+      }),
+    );
+    expect(onceCounts.length).toBeGreaterThan(0);
+    expect(Math.max(...onceCounts)).toBe(1);
+  });
+
+  test("about uses the page intro and a readable measure", async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto("/about/");
+
+    await expect(page.locator("main > article > header hgroup > h1")).toHaveText("About");
+    await expect(page.locator("main > article > header hgroup > p")).toHaveText(
+      "A little bit about this blog, who I am and what I do.",
+    );
+
+    const ch = await page.evaluate(() => {
+      const p = document.querySelector("main > article > section p")!;
+      const style = getComputedStyle(p);
+      const probe = document.createElement("span");
+      probe.textContent = "0".repeat(100);
+      probe.style.cssText = `font:${style.font};position:absolute;visibility:hidden;white-space:pre`;
+      document.body.appendChild(probe);
+      const chWidth = probe.getBoundingClientRect().width / 100;
+      probe.remove();
+      return p.getBoundingClientRect().width / chWidth;
+    });
+    expect(ch).toBeLessThanOrEqual(80);
   });
 
   test("a text-only listing card keeps the title in the header", async ({
