@@ -1123,39 +1123,41 @@ test.describe("golden flows", () => {
 
     const diagrams = article.locator("figure.mermaid-diagram");
     await expect(diagrams).toHaveCount(3);
-
-    const light = diagrams.first().locator("img.mermaid-diagram-light");
-    await expect(light).toBeVisible();
-    await expect(light).toHaveAttribute("src", /\/mermaid\/[^/]+\.svg$/);
-    await expect(light).toHaveAttribute("alt", /.+/);
-    await expect
-      .poll(async () =>
-        light.evaluate(
-          (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
-        ),
-      )
-      .toBe(true);
     await expect(article).not.toContainText("accTitle:");
     await expect(article).not.toContainText("flowchart TB");
 
-    const src = await light.getAttribute("src");
-    expect(src).toBeTruthy();
-    const svg = await page.request.get(src!);
-    expect(svg.ok()).toBe(true);
-    const svgText = await svg.text();
-    const viewBox = svgText.match(/viewBox="([^"]+)"/)?.[1]?.trim().split(/\s+/);
-    const intrinsicWidth = Number(viewBox?.[2]);
-    expect(intrinsicWidth).toBeGreaterThan(0);
-    expect(svgText).toMatch(new RegExp(`<svg[^>]*\\swidth="${intrinsicWidth}"`));
-    const rendered = await light.evaluate((img: HTMLImageElement) => {
-      const section = img.closest("section");
-      return {
-        width: img.getBoundingClientRect().width,
-        column: section?.getBoundingClientRect().width ?? 0,
-      };
-    });
-    expect(rendered.width).toBeLessThanOrEqual(
-      Math.min(intrinsicWidth, rendered.column) + 2,
-    );
+    for (const diagram of await diagrams.all()) {
+      const light = diagram.locator("img.mermaid-diagram-light");
+      await expect(light).toBeVisible();
+      await expect(light).toHaveAttribute("src", /\/mermaid\/[^/]+\.svg$/);
+      await expect(light).toHaveAttribute("alt", /.+/);
+      await expect
+        .poll(async () =>
+          light.evaluate(
+            (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
+
+      const src = await light.getAttribute("src");
+      expect(src).toBeTruthy();
+      const svg = await page.request.get(src!);
+      expect(svg.ok()).toBe(true);
+      const svgText = await svg.text();
+      const viewBox = svgText.match(/viewBox="([^"]+)"/)?.[1]?.trim().split(/\s+/);
+      const intrinsicWidth = Number(viewBox?.[2]);
+      expect(intrinsicWidth).toBeGreaterThan(0);
+      expect(svgText).toMatch(new RegExp(`<svg[^>]*\\swidth="${intrinsicWidth}"`));
+      const rendered = await light.evaluate((img: HTMLImageElement) => {
+        const section = img.closest("section");
+        return {
+          width: img.getBoundingClientRect().width,
+          column: section?.getBoundingClientRect().width ?? 0,
+        };
+      });
+      expect(rendered.width).toBeLessThanOrEqual(
+        Math.min(intrinsicWidth, rendered.column) + 2,
+      );
+    }
   });
 });
