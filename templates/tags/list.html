@@ -8,7 +8,44 @@
             <p>Browse {{ terms | length }} tags to find posts on a topic.</p>
         </hgroup>
     </header>
-    {% set tags = terms %}
-    {% include "partials/post-tags.html" %}
+    {# Multi-post tags are the useful index. Single-post tags stay reachable
+       in a disclosure so a phone does not open on a wall of one-off pills. #}
+    {% set_global once_count = 0 %}
+    {% for term in terms %}
+    {% if term.pages | length == 1 %}
+    {% set_global once_count = once_count + 1 %}
+    {% endif %}
+    {% endfor %}
+    <nav aria-label="Tags">
+        <ul>
+            {% for term in terms %}
+            {% if term.pages | length > 1 %}
+            <li>
+                <a href="{{ get_taxonomy_url(kind='tags', name=term.name) }}" title="All the posts in {{ term.name }}">
+                    {{ term.name }}
+                    <small>({{ term.pages | length }})</small>
+                </a>
+            </li>
+            {% endif %}
+            {% endfor %}
+        </ul>
+        {% if once_count > 0 %}
+        <details>
+            <summary>{{ once_count }} tags used once</summary>
+            <ul>
+                {% for term in terms %}
+                {% if term.pages | length == 1 %}
+                <li>
+                    <a href="{{ get_taxonomy_url(kind='tags', name=term.name) }}" title="All the posts in {{ term.name }}">
+                        {{ term.name }}
+                        <small>({{ term.pages | length }})</small>
+                    </a>
+                </li>
+                {% endif %}
+                {% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+    </nav>
 </article>
 {% endblock content %}
