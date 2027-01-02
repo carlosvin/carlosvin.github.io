@@ -1,6 +1,0 @@
-# Posts tagged with 'catch'
-
-- HTML: https://carlosvin.github.io/pr-preview/pr-163/tags/catch/
-- 1 post
-
-- [Choosing a Modern C++ stack](https://carlosvin.github.io/pr-preview/pr-163/choosing-modern-cpp-stack/index.md): Why I'd choose Meson+Doctest tech stack to create a new C++ project with a reusable and easy-to-run example.
