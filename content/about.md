@@ -20,17 +20,17 @@ Welcome to 'My Software Engineering Journey' [blog](@/_index.md), a personal blo
 
 ## About me
 
-I'm Carlos Martin Sanchez, Staff AI Enterprise Architect at [MongoDB](https://www.mongodb.com/). I work on agentic SDLC, also called agentic software factories: how teams design, build, and ship software with agents.
+I'm Carlos Martin Sanchez, Staff AI Enterprise Architect at [MongoDB](https://www.mongodb.com/). The enterprise architecture role covers the company. I work on agentic SDLC, also called agentic software factories: how software is designed, built, and shipped with agents.
 
 The metrics framework includes Engineering Excellence and connects it to AI productivity and impact metrics.
 
-Before this role I led engineering teams at [MongoDB](https://www.mongodb.com/). The team was named Sales Apps. We built MongoDB Atlas pricing and forecasting tools, and sales territory strategy and planning tools.
+Before this role I led engineering at [MongoDB](https://www.mongodb.com/), empowering and growing engineers to deliver enterprise-ready products. The team was named Sales Apps. We built MongoDB Atlas pricing and forecasting tools, and sales territory strategy and planning tools.
 
 At [eBay](https://www.ebay.com/) I led a team building high-performance marketing systems. At [Microsoft](https://www.microsoft.com/) I worked in the Skype and then Teams development teams. Earlier I worked at CHAMP, Santander Global Tech, and Spanish Lotteries. I still write here about software engineering, architecture, and building with AI.
 
 ## Contact
 
-Happy to connect about engineering, AI adoption, or a post on this blog.
+Happy to connect about this work, or about a post on this blog.
 
 - [GitHub](https://github.com/carlosvin)
 - [LinkedIn](https://linkedin.com/in/carlosvin)
