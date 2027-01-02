@@ -4,7 +4,7 @@ lang: en
 description: "A little bit about this blog, who I am and what I do."
 aliases: ["/langs/en/about"]
 date: 2025-08-15
-updated: 2026-09-04
+updated: 2027-01-02
 template: page.html
 in_search_index: false
 include_in_feeds: false
@@ -20,19 +20,17 @@ Welcome to 'My Software Engineering Journey' [blog](@/_index.md), a personal blo
 
 ## About me
 
-### Before
+I'm Carlos Martin Sanchez, Staff AI Enterprise Architect at [MongoDB](https://www.mongodb.com/). The enterprise architecture role covers the company. I work on agentic SDLC, also called agentic software factories: how software is designed, built, and shipped with agents.
 
-Over the years, I've had the privilege of working with industry in great companies like [Microsoft](https://www.microsoft.com/), [eBay](https://www.ebay.com/), Champ, Santander Global Tech and Spanish Lotteries, where I've led teams, architected solutions, and developed scalable systems that power critical business functions. My expertise spans across languages and frameworks such as [Go](https://golang.org/), [Java](https://www.java.com/), [React](https://reactjs.org/), [Python](https://www.python.org/), [TypeScript](https://www.typescriptlang.org/), [C++](https://isocpp.org/) and more. I've contributed to projects ranging from e-commerce platforms to real-time trading systems, always with a focus on improving efficiency, reliability, and user experience.
+The metrics framework includes Engineering Excellence and connects it to AI productivity and impact metrics.
 
-At [MongoDB](https://www.mongodb.com/), I previously led the Sales Apps team. Our mission was to boost the productivity of the GTM organization by building innovative software solutions. We leveraged the [FARM stack](https://www.mongodb.com/resources/basics/farm-stack)—[FastAPI](https://fastapi.tiangolo.com/), [React](https://reactjs.org/), [MongoDB](https://www.mongodb.com/), and [Next.js](https://nextjs.org/)—along with [TanStack Router](https://tanstack.com/router), to create tools that help sales teams work more efficiently and effectively. We also created a sister team with the same mission of improving GTM efficiency, focused on leveraging AI to solve problems.
+Before this role I led engineering at [MongoDB](https://www.mongodb.com/), empowering and growing engineers to deliver enterprise-ready products. The team was named Sales Apps. We built MongoDB Atlas pricing and forecasting tools, and sales territory strategy and planning tools.
 
-### Now
-
-I'm now Staff AI Enterprise Architect at [MongoDB](https://www.mongodb.com/). The work shifted from shipping one team's tools to helping engineering adopt AI well—standardizing how we build and run agents, and tracking delivery, quality, and business value so we know what to scale.
+At [eBay](https://www.ebay.com/) I led a team building high-performance marketing systems. At [Microsoft](https://www.microsoft.com/) I worked in the Skype and then Teams development teams. Earlier I worked at CHAMP, Santander Global Tech, and Spanish Lotteries. I still write here about software engineering, architecture, and building with AI.
 
 ## Contact
 
-I'm always open to new opportunities and collaborations. Feel free to reach out if you'd like to connect!
+Happy to connect about this work, or about a post on this blog.
 
 - [GitHub](https://github.com/carlosvin)
 - [LinkedIn](https://linkedin.com/in/carlosvin)
