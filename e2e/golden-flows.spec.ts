@@ -821,6 +821,21 @@ test.describe("golden flows", () => {
       mainBox!.x + mainBox!.width - (paragraphBox!.x + paragraphBox!.width);
     expect(Math.abs(leftGap - rightGap)).toBeLessThanOrEqual(8);
     expect(leftGap).toBeGreaterThan(40);
+
+    const ch = await page.evaluate(() => {
+      const p = document.querySelector("main > article > section p")!;
+      const style = getComputedStyle(p);
+      const probe = document.createElement("span");
+      probe.textContent = "0".repeat(100);
+      probe.style.cssText = `font:${style.font};position:absolute;visibility:hidden;white-space:pre`;
+      document.body.appendChild(probe);
+      const chWidth = probe.getBoundingClientRect().width / 100;
+      probe.remove();
+      return p.getBoundingClientRect().width / chWidth;
+    });
+    // Article padding sits outside the 68ch prose measure.
+    expect(ch).toBeGreaterThan(66);
+    expect(ch).toBeLessThanOrEqual(70);
   });
 
   test("the tag index stays on the wide listing column", async ({ page }) => {
