@@ -802,6 +802,41 @@ test.describe("golden flows", () => {
     expect(ch).toBeLessThanOrEqual(80);
   });
 
+  test("about centers the reading column on a wide screen", async ({ page }) => {
+    // Built HTML loads CSS from the production host; apply this build's rules.
+    await useBuiltBaseCss(page);
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto("/about/");
+
+    const mainBox = await page.locator("body > main").boundingBox();
+    const paragraphBox = await page
+      .locator("main > article > section p")
+      .first()
+      .boundingBox();
+    expect(mainBox).toBeTruthy();
+    expect(paragraphBox).toBeTruthy();
+
+    const leftGap = paragraphBox!.x - mainBox!.x;
+    const rightGap =
+      mainBox!.x + mainBox!.width - (paragraphBox!.x + paragraphBox!.width);
+    expect(Math.abs(leftGap - rightGap)).toBeLessThanOrEqual(8);
+    expect(leftGap).toBeGreaterThan(40);
+  });
+
+  test("the tag index stays on the wide listing column", async ({ page }) => {
+    // Built HTML loads CSS from the production host; apply this build's rules.
+    await useBuiltBaseCss(page);
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.goto("/tags/");
+
+    const mainBox = await page.locator("body > main").boundingBox();
+    const articleBox = await page.locator("main > article").boundingBox();
+    expect(mainBox).toBeTruthy();
+    expect(articleBox).toBeTruthy();
+    // The tag index is a listing, not a reading column.
+    expect(articleBox!.width).toBeGreaterThan(mainBox!.width * 0.9);
+  });
+
   test("a text-only listing card keeps the title in the header", async ({
     page,
   }) => {
