@@ -1,0 +1,6 @@
+# Posts tagged with 'vite'
+
+- HTML: https://carlosvin.github.io/pr-preview/pr-162/tags/vite/
+- 1 post
+
+- [TanStack Router: Opinionated Guidelines for Production React Apps](https://carlosvin.github.io/pr-preview/pr-162/tanstack-router-opinionated-conventions-production-react-apps/index.md): Based on real-world experience in shipping complex applications, this guide delivers the best practices you need to master modern React development and ship high-quality, scalable applications. Perfect for developers looking to optimize React performance and application architecture.
